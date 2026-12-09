@@ -657,6 +657,10 @@ button, a, input, summary {
   flex-direction: column;
 }
 
+.pub-list.is-selected .pub-card[data-selected="false"] {
+  display: none;
+}
+
 .pub-list.is-selected .pub-card[data-rank="1"] { order: 1; }
 .pub-list.is-selected .pub-card[data-rank="2"] { order: 2; }
 .pub-list.is-selected .pub-card[data-rank="3"] { order: 3; }
@@ -1343,7 +1347,8 @@ dialog.figure-lightbox::backdrop {
   .pub-card, .entry, .research-grid {
     break-inside: avoid;
   }
-  .pub-card[hidden] {
+  .pub-card[hidden],
+  .pub-list.is-selected .pub-card[data-selected="false"] {
     display: block !important;
   }
 }
