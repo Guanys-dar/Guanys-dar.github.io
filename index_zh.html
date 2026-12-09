@@ -36,7 +36,7 @@
   <meta name="twitter:image" content="https://guanys-dar.github.io/images/me.JPG">
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="stylesheet.css?v=20261209-2">
+  <link rel="stylesheet" href="stylesheet.css?v=20261209-3">
   <script src="analytics-config.js?v=20261208-1" defer></script>
   <script src="site.js?v=20261208-1" defer></script>
 
@@ -165,10 +165,10 @@
         <div class="pub-section-header">
           <div>
             <h2 class="section-title">论文发表</h2>
-            <p class="pub-subtitle">默认展示 7 篇精选代表作 · 可一键切换浏览全部 18 篇完整列表</p>
+            <p class="pub-subtitle">默认展示 8 篇精选代表作 · 可一键切换浏览全部 18 篇完整列表</p>
           </div>
           <div class="view-toggle" role="group" aria-label="论文视图切换">
-            <button type="button" data-view="selected" aria-pressed="true">精选代表作 (7)</button>
+            <button type="button" data-view="selected" aria-pressed="true">精选代表作 (8)</button>
             <button type="button" data-view="all" aria-pressed="false">全部论文 (18)</button>
           </div>
         </div>
@@ -271,7 +271,7 @@
             </div>
           </article>
 
-          <article class="pub-card" data-selected="true" data-rank="6" data-first="false" data-category="reasoning" data-year="2027" data-tags="iclr 2027 affective computing emotion opsd distillation multimodal mllm cot 情感计算">
+          <article class="pub-card" data-selected="true" data-rank="3" data-first="false" data-category="reasoning" data-year="2027" data-tags="iclr 2027 affective computing emotion opsd distillation multimodal mllm cot 情感计算">
             <button type="button" class="pub-media pub-media--contain" aria-label="查看大图：OmniOPSD">
               <img src="images/thumbnails/omniopsd-figure.png" alt="OmniOPSD 框架总览图" loading="lazy" decoding="async">
               <span class="pub-media-zoom">查看大图</span>
@@ -301,17 +301,17 @@
             </div>
           </article>
 
-          <article class="pub-card" data-selected="true" data-rank="7" data-first="false" data-category="reasoning" data-year="2026" data-tags="arxiv 2026 video generation multi-shot planning rendering cat-movie cat-mbench 多镜头 视频生成">
+          <article class="pub-card" data-selected="true" data-rank="4" data-first="false" data-category="reasoning" data-year="2027" data-tags="cvpr 2027 arxiv 2026 video generation multi-shot planning rendering cat-movie cat-mbench 多镜头 视频生成">
             <button type="button" class="pub-media pub-media--contain" aria-label="查看大图：CaT-Movie">
               <img src="images/thumbnails/cat-movie-figure.png" alt="CaT-Movie 全局故事规划与局部窗口渲染架构图" loading="lazy" decoding="async">
               <span class="pub-media-zoom">查看大图</span>
             </button>
             <div class="pub-compact-venue">
-              <span class="pub-venue">arXiv 2026</span>
+              <span class="pub-venue">CVPR 2027 投稿</span>
             </div>
             <div class="pub-body">
               <div class="pub-badges">
-                <span class="pub-venue">arXiv 2026</span>
+                <span class="pub-venue">CVPR 2027 投稿</span>
                 <span class="pub-badge pub-badge--selected">精选</span>
               </div>
               <h3 class="pub-title"><a href="https://arxiv.org/abs/2611.25620" target="_blank" rel="noopener">CaT-Movie: Balancing Global Planning and Local Rendering for Long Multi-Shot Video Generation</a></h3>
@@ -335,7 +335,36 @@
           <!-- ==================== PHYSICAL SIGNALS ==================== -->
           <div class="pub-group" data-category="physics">物理信号与生成 · Physical Signals &amp; Generation</div>
 
-          <article class="pub-card" data-selected="true" data-rank="3" data-first="true" data-category="physics" data-year="2025" data-tags="iccv 2025 hdr image generation gain map diffusion text-to-hdr controlnet 4k">
+          <article class="pub-card" data-selected="true" data-rank="5" data-first="true" data-category="physics" data-year="2027" data-tags="cvpr 2027 hdr video generation decoupled diffusion caching 视频生成">
+            <button type="button" class="pub-media pub-media--contain" aria-label="查看大图：Empowering Video Generators with High Dynamic Range via Decoupled Diffusion">
+              <img src="images/thumbnails/hdr-video-decoupled.svg" alt="解耦扩散 HDR 视频生成原理示意图" loading="lazy" decoding="async">
+              <span class="pub-media-zoom">查看大图</span>
+            </button>
+            <div class="pub-compact-venue">
+              <span class="pub-venue">CVPR 2027 投稿</span>
+            </div>
+            <div class="pub-body">
+              <div class="pub-badges">
+                <span class="pub-venue">CVPR 2027 投稿</span>
+                <span class="pub-badge pub-badge--role">共同一作</span>
+                <span class="pub-badge pub-badge--selected">精选</span>
+              </div>
+              <h3 class="pub-title">Empowering Video Generators with High Dynamic Range via Decoupled Diffusion</h3>
+              <div class="pub-authors">P. Liu*, <strong>Y. Guan*</strong>, J. Xia, S. Sun, Y. Li, Z. Liang, R. Xu, C. Chen, D. Song, Z. Xiong</div>
+              <p class="pub-tldr">解耦视频内容生成与动态范围扩展，共享早期轨迹并用 token 级缓存实现 3 倍加速，统一多种 HDR 视频生成任务。</p>
+              <div class="pub-actions">
+                <button type="button" class="pub-fig-btn" data-fig-src="images/thumbnails/hdr-video-decoupled.svg">配图</button>
+              </div>
+              <details class="abstract">
+                <summary>摘要</summary>
+                <p class="pub-desc">
+                  提出一种 HDR 视频生成范式，将内容生成与动态范围扩展解耦，通过共享早期生成轨迹实现严格时空对齐，利用 token 级缓存获得 3 倍加速，并在无需额外优化的情况下统一多种视频生成任务。
+                </p>
+              </details>
+            </div>
+          </article>
+
+          <article class="pub-card" data-selected="true" data-rank="6" data-first="true" data-category="physics" data-year="2025" data-tags="iccv 2025 hdr image generation gain map diffusion text-to-hdr controlnet 4k">
             <button type="button" class="pub-media pub-media--contain" aria-label="查看大图：HDR Image Generation via Gain Map Decomposed Diffusion">
               <img src="images/thumbnails/iccv25_gmdiff.png" alt="GM-Diffusion 生成的 HDR 图像、Gain Map 与色域展示" loading="lazy" decoding="async">
               <span class="pub-media-zoom">查看大图</span>
@@ -361,30 +390,6 @@
                 <summary>摘要</summary>
                 <p class="pub-desc">
                   提出基于 Gain Map 分解扩散的文本到 HDR 图像生成模型；兼容 ControlNet 与主流 Stable Diffusion 插件，并支持 4K SDR 到 HDR 的生成式转换。
-                </p>
-              </details>
-            </div>
-          </article>
-
-          <article class="pub-card" data-selected="false" data-first="true" data-category="physics" data-year="2026" data-tags="acm tog hdr video generation caching 视频生成">
-            <div class="pub-compact-venue">
-              <span class="pub-venue">ACM TOG</span>
-            </div>
-            <div class="pub-body">
-              <div class="pub-badges">
-                <span class="pub-venue">ACM TOG</span>
-                <span class="pub-badge pub-badge--role">共同一作</span>
-              </div>
-              <h3 class="pub-title">Versatile HDR Video Generation</h3>
-              <div class="pub-authors">P. Liu*, <strong>Y. Guan*</strong>, J. Xia, S. Sun, Y. Li, Z. Liang, R. Xu, C. Chen, D. Song, Z. Xiong</div>
-              <p class="pub-tldr">解耦视频内容生成与动态范围扩展，共享早期轨迹并用 token 级缓存实现 3 倍加速，统一多种 HDR 视频生成任务。</p>
-              <div class="pub-actions">
-                <button type="button" class="pub-fig-btn" data-fig-src="images/thumbnails/ijcv_hdrvideo.png">配图</button>
-              </div>
-              <details class="abstract">
-                <summary>摘要</summary>
-                <p class="pub-desc">
-                  提出一种 HDR 视频生成范式，将内容生成与动态范围扩展解耦，通过共享早期生成轨迹实现严格时空对齐，利用 token 级缓存获得 3 倍加速，并在无需额外优化的情况下统一多种视频生成任务。
                 </p>
               </details>
             </div>
@@ -440,7 +445,7 @@
           <!-- ==================== OPTICAL & RESTORATION ==================== -->
           <div class="pub-group" data-category="optical">光学成像与底层恢复 · Optical Imaging &amp; Restoration</div>
 
-          <article class="pub-card" data-selected="true" data-rank="4" data-first="false" data-category="optical" data-year="2026" data-tags="acm siggraph asia tog 2026 rawvar var visual autoregressive low-light raw restoration 暗光">
+          <article class="pub-card" data-selected="true" data-rank="7" data-first="false" data-category="optical" data-year="2026" data-tags="acm siggraph asia tog 2026 rawvar var visual autoregressive low-light raw restoration 暗光">
             <button type="button" class="pub-media pub-media--contain" aria-label="查看大图：RAWVAR">
               <img src="images/thumbnails/rawvar-figure.jpg" alt="RAWVAR 暗光 RAW 恢复视觉与色彩分布对比图" loading="lazy" decoding="async">
               <span class="pub-media-zoom">查看大图</span>
@@ -469,7 +474,7 @@
             </div>
           </article>
 
-          <article class="pub-card" data-selected="true" data-rank="5" data-first="false" data-category="optical" data-year="2026" data-tags="cvpr 2026 highlight rawmetadiff extreme darkness dual-exposure raw diffusion deraw huawei 暗光">
+          <article class="pub-card" data-selected="true" data-rank="8" data-first="false" data-category="optical" data-year="2026" data-tags="cvpr 2026 highlight rawmetadiff extreme darkness dual-exposure raw diffusion deraw huawei 暗光">
             <button type="button" class="pub-media pub-media--contain" aria-label="查看大图：RawMetaDiff">
               <img src="images/thumbnails/raw-meta-diff-figure.png" alt="RawMetaDiff 极暗光双曝光 RAW 恢复视觉对比图" loading="lazy" decoding="async">
               <span class="pub-media-zoom">查看大图</span>
@@ -689,7 +694,7 @@
         </div>
 
         <div class="pub-archive-cta">
-          <span>还包含 11 篇计算摄影、HDR 视频、全景生成与底层图像恢复论文</span>
+          <span>还包含 10 篇计算摄影、全景生成与底层图像恢复论文</span>
           <button type="button" data-open-archive>查看全部 18 篇论文 &rarr;</button>
         </div>
       </section>
