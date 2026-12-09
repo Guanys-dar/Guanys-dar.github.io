@@ -664,6 +664,7 @@ button, a, input, summary {
 .pub-list.is-selected .pub-card[data-rank="5"] { order: 5; }
 .pub-list.is-selected .pub-card[data-rank="6"] { order: 6; }
 .pub-list.is-selected .pub-card[data-rank="7"] { order: 7; }
+.pub-list.is-selected .pub-card[data-rank="8"] { order: 8; }
 
 .pub-list.is-selected .pub-card {
   display: grid;
