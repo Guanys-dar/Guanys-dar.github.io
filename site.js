@@ -22,17 +22,16 @@
     let viewMode = 'selected'; // 'selected' | 'all'
     let filter = 'all';        // 'all' | 'first' | 'preference' | 'reasoning' | 'physics' | 'optical'
 
-    // Read initial URL params (?q=...&topic=...&view=all) for shareable search links
+    // Ensure clean default (All + Selected) unless URL query explicitly overrides it
+    if (input) input.value = '';
     const params = new URLSearchParams(window.location.search);
     if (params.get('view') === 'all') viewMode = 'all';
     const initialTopic = params.get('topic');
     if (initialTopic && filterButtons.some(b => b.dataset.filter === initialTopic)) {
       filter = initialTopic;
-      viewMode = 'all';
     }
     if (params.get('q') && input) {
       input.value = params.get('q');
-      viewMode = 'all';
     }
 
     const getSearchableText = (card) => {
@@ -143,11 +142,7 @@
 
     filterButtons.forEach(btn => {
       btn.addEventListener('click', () => {
-        const next = btn.dataset.filter;
-        filter = next;
-        if (next !== 'all') {
-          viewMode = 'all';
-        }
+        filter = btn.dataset.filter;
         update();
       });
     });
@@ -163,10 +158,27 @@
     document.querySelectorAll('[data-topic]').forEach(link => {
       link.addEventListener('click', () => {
         filter = link.dataset.topic;
-        viewMode = 'all';
         if (input) input.value = '';
         update();
       });
+    });
+
+    document.querySelectorAll('.site-nav a[href="#publications"]').forEach(link => {
+      link.addEventListener('click', () => {
+        viewMode = 'selected';
+        filter = 'all';
+        if (input) input.value = '';
+        update();
+      });
+    });
+
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted && !window.location.search) {
+        viewMode = 'selected';
+        filter = 'all';
+        if (input) input.value = '';
+        update();
+      }
     });
 
     if (input) {
