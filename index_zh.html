@@ -335,9 +335,9 @@
           <!-- ==================== PHYSICAL SIGNALS ==================== -->
           <div class="pub-group" data-category="physics">物理信号与生成 · Physical Signals &amp; Generation</div>
 
-          <article class="pub-card" data-selected="true" data-rank="5" data-first="true" data-category="physics" data-year="2027" data-tags="cvpr 2027 hdr video generation decoupled diffusion caching 视频生成">
+          <article class="pub-card" data-selected="true" data-rank="5" data-first="true" data-category="physics" data-year="2027" data-tags="cvpr 2027 hdr video generation decoupled diffusion shared-latent coupling slc token cache gain map hdrvid-18k 视频生成 增益图">
             <button type="button" class="pub-media pub-media--contain" aria-label="查看大图：Empowering Video Generators with High Dynamic Range via Decoupled Diffusion">
-              <img src="images/thumbnails/hdr-video-decoupled.svg" alt="解耦扩散 HDR 视频生成原理示意图" loading="lazy" decoding="async">
+              <img src="images/thumbnails/hdr-video-decoupled.png" alt="Empowering Video Generators with High Dynamic Range via Decoupled Diffusion 多任务 HDR 视频生成效果展示" loading="lazy" decoding="async">
               <span class="pub-media-zoom">查看大图</span>
             </button>
             <div class="pub-compact-venue">
@@ -350,15 +350,15 @@
                 <span class="pub-badge pub-badge--selected">精选</span>
               </div>
               <h3 class="pub-title">Empowering Video Generators with High Dynamic Range via Decoupled Diffusion</h3>
-              <div class="pub-authors">P. Liu*, <strong>Y. Guan*</strong>, J. Xia, S. Sun, Y. Li, Z. Liang, R. Xu, C. Chen, D. Song, Z. Xiong</div>
-              <p class="pub-tldr">解耦视频内容生成与动态范围扩展，共享早期轨迹并用 token 级缓存实现 3 倍加速，统一多种 HDR 视频生成任务。</p>
+              <div class="pub-authors">P. Liu*, <strong>Y. Guan*</strong>, J. Xia, S. Sun, Y. Li, Z. Lang, R. Xu, C. Chen, D. Song, F. Song, Z. Xiong</div>
+              <p class="pub-tldr">将 HDR 视频生成解耦为冻结 SDR 内容分支与可训练增益图分支，结合共享潜空间耦合（SLC）、Token Cache（2.5&times; 实际加速）与 HDRVid-18K（1.8 万+ 视频对），零微调迁移至文生视频、图生视频、可控生成与视频编辑。</p>
               <div class="pub-actions">
-                <button type="button" class="pub-fig-btn" data-fig-src="images/thumbnails/hdr-video-decoupled.svg">配图</button>
+                <button type="button" class="pub-fig-btn" data-fig-src="images/thumbnails/hdr-video-decoupled.png">配图</button>
               </div>
               <details class="abstract">
                 <summary>摘要</summary>
                 <p class="pub-desc">
-                  提出一种 HDR 视频生成范式，将内容生成与动态范围扩展解耦，通过共享早期生成轨迹实现严格时空对齐，利用 token 级缓存获得 3 倍加速，并在无需额外优化的情况下统一多种视频生成任务。
+                  提出一种解耦扩散框架，将 HDR 视频生成分解为冻结的 SDR 内容合成与可训练的增益图（Gain Map）合成，从而在不破坏预训练视频模型先验的前提下赋予其 HDR 生成能力。为保证双分支时空一致性与推理效率，提出共享潜空间耦合（Shared-Latent Coupling，共享早期潜空间轨迹）与利用增益图时空稀疏性的 Token Cache（实现 2.5 倍实际加速），并构建包含 1.8 万+ 文本标注 SDR-HDR 视频对的 HDRVid-18K 数据集，在共享潜空间内无需针对任务优化即可无缝迁移至文生视频、图生视频、可控生成与视频编辑。
                 </p>
               </details>
             </div>
