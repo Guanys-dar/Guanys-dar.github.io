@@ -115,7 +115,7 @@
       {
         "@type": "ScholarlyArticle",
         "headline": "Empowering Video Generators with High Dynamic Range via Decoupled Diffusion",
-        "author": ["Panjun Liu", "Yuanshen Guan", "Jiyuan Xia", "S. Sun", "Y. Li", "Z. Liang", "Ruikang Xu", "Chang Chen", "Dehua Song", "Zhiwei Xiong"],
+        "author": ["Panjun Liu", "Yuanshen Guan", "Jiyuan Xia", "Shida Sun", "Yong Li", "Zhiqiang Lang", "Ruikang Xu", "Chang Chen", "Dehua Song", "Fenglong Song", "Zhiwei Xiong"],
         "isPartOf": "CVPR 2027 Submission"
       },
       {
@@ -399,9 +399,9 @@
           <!-- ==================== PHYSICAL SIGNALS ==================== -->
           <div class="pub-group" data-category="physics">Physical Signals &amp; Generative Imaging</div>
 
-          <article class="pub-card" data-selected="true" data-rank="5" data-first="true" data-category="physics" data-year="2027" data-tags="cvpr 2027 hdr video generation decoupled diffusion caching dynamic range">
-            <button type="button" class="pub-media pub-media--contain" aria-label="Enlarge schematic for Empowering Video Generators with High Dynamic Range via Decoupled Diffusion">
-              <img src="images/thumbnails/hdr-video-decoupled.svg" alt="Schematic of Empowering Video Generators with High Dynamic Range via Decoupled Diffusion" loading="lazy" decoding="async">
+          <article class="pub-card" data-selected="true" data-rank="5" data-first="true" data-category="physics" data-year="2027" data-tags="cvpr 2027 hdr video generation decoupled diffusion shared-latent coupling slc token cache gain map hdrvid-18k dynamic range">
+            <button type="button" class="pub-media pub-media--contain" aria-label="Enlarge figure for Empowering Video Generators with High Dynamic Range via Decoupled Diffusion">
+              <img src="images/thumbnails/hdr-video-decoupled.png" alt="Teaser of Empowering Video Generators with High Dynamic Range via Decoupled Diffusion across T2V, I2V, controllable generation, and video editing" loading="lazy" decoding="async">
               <span class="pub-media-zoom">Enlarge</span>
             </button>
             <div class="pub-compact-venue">
@@ -414,15 +414,15 @@
                 <span class="pub-badge pub-badge--selected">Selected</span>
               </div>
               <h3 class="pub-title">Empowering Video Generators with High Dynamic Range via Decoupled Diffusion</h3>
-              <div class="pub-authors">P. Liu*, <strong>Y. Guan*</strong>, J. Xia, S. Sun, Y. Li, Z. Liang, R. Xu, C. Chen, D. Song, Z. Xiong</div>
-              <p class="pub-tldr">Decouples video content generation from dynamic range expansion with shared early trajectories and token-level caching for a 3&times; speedup across unified HDR video tasks.</p>
+              <div class="pub-authors">P. Liu*, <strong>Y. Guan*</strong>, J. Xia, S. Sun, Y. Li, Z. Lang, R. Xu, C. Chen, D. Song, F. Song, Z. Xiong</div>
+              <p class="pub-tldr">Decouples HDR video generation into frozen SDR content synthesis and trainable gain-map synthesis with Shared-Latent Coupling, Token Cache (2.5&times; real-world speedup), and HDRVid-18K (18K+ pairs)—transferring zero-shot across T2V, I2V, controllable generation, and editing.</p>
               <div class="pub-actions">
-                <button type="button" class="pub-fig-btn" data-fig-src="images/thumbnails/hdr-video-decoupled.svg">Figure</button>
+                <button type="button" class="pub-fig-btn" data-fig-src="images/thumbnails/hdr-video-decoupled.png">Figure</button>
               </div>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <p class="pub-desc">
-                  We present an HDR video generation paradigm that decouples content generation from dynamic range expansion. Sharing early generation trajectories enforces strict spatio-temporal alignment, token-level caching delivers a 3&times; speedup, and multiple video generation tasks are unified without any additional optimization.
+                  We propose a decoupled diffusion framework that empowers pretrained SDR video generators with HDR capabilities by decomposing generation into frozen SDR content synthesis and trainable gain-map synthesis. To ensure cross-branch structural fidelity and computational efficiency, we introduce Shared-Latent Coupling (SLC) to enforce spatiotemporal synchronization via shared early-stage latent trajectories, and Token Cache to exploit gain-map sparsity for a 2.5&times; real-world speedup. We also curate HDRVid-18K, a dataset of over 18K text-annotated SDR-HDR video pairs, enabling seamless transfer across text-to-video, image-to-video, controllable generation, and video editing without task-specific optimization.
                 </p>
               </details>
             </div>
