@@ -1192,15 +1192,24 @@ dialog.figure-lightbox::backdrop {
 
 .visitor-map-mount {
   width: 100%;
-  max-width: 300px;
-  min-height: 120px;
+  max-width: 320px;
+  min-height: 140px;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: 10px;
   border: 1px solid var(--line-soft);
   border-radius: 8px;
   background: var(--surface);
+  overflow: hidden;
+}
+
+.visitor-map-mount img,
+.visitor-map-mount canvas,
+.visitor-map-mount iframe {
+  max-width: 100%;
+  height: auto;
 }
 
 .site-footer {
