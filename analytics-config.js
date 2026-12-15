@@ -15,7 +15,9 @@
  *      - or Google Analytics 4: set gaMeasurementId ('G-XXXXXXXXXX')
  */
 window.SITE_ANALYTICS = {
-  // Public visitor map rendered neatly in the footer (choose MapMyVisitors or ClustrMaps)
+  // Public visitor map: MapMyVisitors (1ca27) is embedded directly inside
+  // #visitor-map-mount in index.html and index_zh.html per MapMyVisitors guidelines.
+  // Keep these empty to avoid duplicate script injection.
   mapmyvisitorsSrc: '',
   clustrmapsSrc: '',
 
