@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visual Coding 需要自己的语言和终端 — 关源伸</title>
-  <meta name="description" content="让模型写下「接住橘子」，再让程序检查橘子有没有留在手里。这样的分工，能省下多少写代码和反复调试的成本？">
+  <meta name="description" content="视频要求越精细，迭代可能越贵。语言能让模型少写多少代码？终端能替它完成多少次检查？">
   <meta name="author" content="关源伸">
   <meta name="theme-color" content="#174f46">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Visual Coding 需要自己的语言和终端">
-  <meta property="og:description" content="让模型写下「接住橘子」，再让程序检查橘子有没有留在手里。这样的分工，能省下多少写代码和反复调试的成本？">
+  <meta property="og:description" content="视频要求越精细，迭代可能越贵。语言能让模型少写多少代码？终端能替它完成多少次检查？">
   <meta property="og:url" content="https://guanys-dar.github.io/visual-coding_zh.html">
   <link rel="canonical" href="https://guanys-dar.github.io/visual-coding_zh.html">
   <link rel="alternate" hreflang="zh-CN" href="https://guanys-dar.github.io/visual-coding_zh.html">
@@ -20,139 +20,105 @@
   <script src="analytics-config.js?v=20261208-1" defer></script>
   <script src="site.js?v=20261209-4" defer></script>
   <style>
-    .essay { margin: 0 auto; max-width: 1016px; padding: 58px 28px 64px; }
-    .essay header, .essay p, .essay h2, .essay footer { max-width: 720px; margin-inline: auto; }
-    .byline, .essay footer { color: var(--muted); font-size: 14px; }
-    .essay h1, .essay h2 { font-family: var(--serif); text-wrap: balance; line-height: 1.27; }
-    .essay h1 { font-size: clamp(31px,4.35vw,48px); margin: 14px 0 27px; letter-spacing: -.025em; }
-    :lang(zh-CN) .essay h1 { font-size: clamp(29px,4.25vw,41px); letter-spacing: -.015em; }
-    .essay h2 { margin-block: 38px 14px; font-size: clamp(22px,3.2vw,27px); }
-    .essay p { margin-block: 14px; font-size: 18px; color: var(--ink-soft); line-height: 1.8; }
-    :lang(zh-CN) .essay p { font-size: 17px; line-height: 1.95; }
-    .essay strong { color: var(--ink); font-weight: 620; }
-    .essay code { color: var(--accent); font: .88em var(--mono); background: var(--tint); padding: 2px 5px; border-radius: 4px; white-space: nowrap; }
-    .essay p.question { margin-block: 28px 44px; padding-left: 20px; border-left: 3px solid var(--amber); color: var(--accent); font-weight: 550; }
-    .essay footer { border-top: 1px solid var(--line); padding-top: 20px; display: flex; justify-content: space-between; }
-    .viz { --pine:#196354; --iris:#605799; --soft:#656f6c; margin:32px auto 38px; padding:26px 30px 23px; background:white; border:1px solid var(--line); border-radius:12px; font-size:15px; line-height:1.55; font-variant-numeric:tabular-nums; }
-    .viz figcaption { font-size:clamp(19px,2.4vw,23px); font-weight:650; text-wrap:balance; letter-spacing:-.02em; line-height:1.36; }
-    .viz figcaption > span {color:var(--muted); font:600 13px var(--mono); text-transform:uppercase; letter-spacing:.03em; display:inline-block; margin-right:14px; vertical-align:3px;}
-    .viz .key {display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-soft);margin:15px 0 16px;}
-    .key span, .key b {display:inline-flex;align-items:center;gap:7px;}
-    .key i {height:11px;width:11px;flex:none;border-radius:3px;}
-    .fir, .key span:first-child i {background:var(--pine);}
-    .ref, .key span:nth-child(2) i {background:var(--iris);}
-    .viz .small, .viz .note, .viz summary {font-size:13px;line-height:1.62;color:#51615b;}
-    .note a, .essay p a {text-decoration:underline; text-underline-offset:3px; text-decoration-color:#94a9a2;}
-    .note a:hover,.essay p a:hover {text-decoration-color:currentColor;}
-    .viz .note {border-top:1px solid var(--line); padding-top:13px; margin-top:16px;}
-    .viz .note a {white-space:nowrap;}
-    .viz summary {cursor:pointer; color:var(--accent); font-weight:600; padding:11px 0 0;}
-    .viz summary:hover {text-decoration:underline;}
-    .viz details[open] summary {padding-bottom:9px;}
-    .viz .rule {background:var(--amber-bg);color:#684813;display:flex;gap:5px 20px;flex-wrap:wrap;padding:12px 16px;margin:20px 0;border-radius:6px; font-size:15px;align-items:baseline;}
-    .trace {margin:0;list-style:none; padding:0;}
-    .trace .phase {position:relative; display:flex; align-items:center; gap:10px; margin:17px 0 4px;}
-    .trace .phase:after {content:''; height:1px; flex:1; background:var(--line);}
-    .trace .phase span {font-weight:700; font-size:16px;letter-spacing:-.01em;}
-    .trace .phase small {color:var(--muted);font-size:13px;}
-    .step {display:grid;gap:16px;grid-template-columns:32px 24% 1fr;align-items:start;position:relative;padding:11px 0;}
-    .step:not(:last-child):after {content:'';position:absolute;left:15px;width:2px;background:#dce4df;top:43px;bottom:-11px;}
-    .step:has(+ .phase):after {display:none;}
-    .step-num {display:grid;place-items:center;width:32px;height:32px;background:var(--lc);color:white;font:600 14px var(--mono);border-radius:50%;}
-    .step .action {font-weight:650; font-size:16px;padding:3px 0;}
-    .step.lang {--lc:var(--pine);--bg:#edf5f1;}
-    .step.run {--lc:#54635d;--bg:#f1f4f2;}
-    .step.term {--lc:var(--iris);--bg:#f4f2fb;}
-    .step .tool {display:grid;gap:3px;background:var(--bg);border-left:3px solid var(--lc);border-radius:0 6px 6px 0;padding:10px 15px; color:var(--ink-soft);font-size:14.5px;}
-    .step .tool b {color:var(--lc); line-height:1.4; font-weight:650;}
-    .step .tool code {padding:0;background:none;color:var(--lc);font-weight:550;}
-    .route {margin-left:calc(24% + 64px); display:flex; align-items:baseline; gap:7px 20px;justify-content:flex-start; flex-wrap:wrap;color:var(--muted);font-size:13px;}
-    .route b {color:var(--pine); font-weight:600; padding-left:4px;}
-    .route span:first-child b {color:var(--iris);}
-    @media (max-width:820px) {
-      .essay {padding:36px 22px 48px;}
-      .viz {padding:22px 20px;}
-      .step {grid-template-columns:32px 22% 1fr;gap:12px;}
-      .route {margin-left:calc(22% + 56px);}
+    .essay {max-width:1024px; margin:auto; padding:52px 28px 60px; --green:#166458; --violet:#6252a1;}
+    .essay :is(header,p,h2,footer) {max-width:730px;margin-inline:auto;}
+    .byline,.essay footer {color:var(--muted);font-size:14px;}
+    .essay h1,.essay h2 {font-family:var(--serif);line-height:1.3;text-wrap:balance;letter-spacing:-.018em;}
+    .essay h1 {font-size:clamp(32px,4.2vw,46px);margin:14px 0 22px;}
+    :lang(zh-CN) .essay h1 {font-size:clamp(29px,4.3vw,41px);}
+    .essay h2 {font-size:clamp(24px,3.4vw,29px);margin-block:36px 14px;}
+    .essay p {margin-block:13px;font-size:18px;line-height:1.78;color:var(--ink-soft);}
+    :lang(zh-CN) .essay p {font-size:17px;line-height:1.9;}
+    .essay strong {color:var(--ink);font-weight:650;}
+    .essay p a {text-decoration:underline;text-decoration-color:#94afa6;text-underline-offset:4px;}
+    .essay footer {display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:38px;padding-top:19px;}
+    .essay figure {margin:24px auto 30px;background:white;border:1px solid var(--line);border-radius:14px;line-height:1.35;scroll-margin-top:8px;}
+    .cost {max-width:850px;padding:32px 40px;}
+    .legend,.tier {display:grid;grid-template-columns:19% 1fr 1fr;align-items:center;}
+    .legend {font-weight:650;font-size:clamp(18px,2.1vw,22px);margin-bottom:25px;}
+    .legend span:first-child {font-size:18px;color:var(--muted);}
+    .legend span + span {display:flex;align-items:center;gap:9px;color:var(--green);}
+    .legend span:last-child {color:var(--violet);justify-self:end;}
+    .legend span + span::before {content:"";background:currentColor;width:13px;height:13px;border-radius:3px;}
+    .tier {grid-template-columns:19% 1fr; font-size:20px;font-weight:600;}
+    .tier + .tier {margin-top:24px;}
+    .bar {display:grid;grid-template-columns:3em minmax(0,1fr) 3em;align-items:center;gap:14px;font-size:clamp(22px,2.8vw,28px);font-weight:670;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+    .bar span:first-child {color:var(--green);}
+    .bar span:last-child {color:var(--violet);text-align:right;}
+    .bar i {height:31px;border-radius:6px;background:linear-gradient(to right,var(--green) 0 var(--pct),var(--violet) var(--pct) 100%);}
+    .diagram {padding:26px 30px 32px;}
+    .diagram figcaption {font-size:28px;font-weight:700;letter-spacing:-.03em;text-align:center;}
+    .fork {display:block;width:100%;height:42px;stroke:#91a49e;stroke-width:1.7;fill:none;}
+    .branches {display:grid;grid-template-columns:38% 24% 38%;align-items:stretch;}
+    .branch {color:var(--green);background:#eef6f2;border-radius:12px;overflow:hidden;}
+    .branch:last-child {color:var(--violet);background:#f3f1fb;}
+    .branch h3 {display:flex;align-items:center;justify-content:center;text-align:center;min-height:72px;color:white;background:var(--green);font-size:clamp(18px,2.05vw,21px);margin:0;padding:9px 10px;letter-spacing:-.025em;line-height:1.22;text-wrap:balance;}
+    .branch:last-child h3 {background:var(--violet);}
+    .branch ul {display:grid;grid-template-rows:repeat(3,1fr);margin:0;padding:6px 22px;list-style:none;}
+    .branch li {display:flex;align-items:center;gap:14px;min-height:64px;font-size:clamp(18px,2vw,21px);font-weight:600;letter-spacing:-.012em;}
+    .branch li + li {border-top:1px solid rgb(32 46 43 / 10%);}
+    .branch svg {flex:none;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+    .handoff {align-self:center;display:flex;align-items:center;gap:0;color:#865014;font-size:clamp(18px,2vw,21px);font-weight:650;text-align:center;text-wrap:balance;line-height:1.35;margin-top:72px;}
+    .handoff span {border:1px solid #ead2ad;border-radius:9px;padding:14px 7px;background:#fcf4e7;flex:1;min-width:0;}
+    .handoff i {display:block;background:#ab7c40;height:2px;width:13%;position:relative;}
+    .handoff i:last-child::after {content:"";position:absolute;right:2px;top:50%;width:8px;height:8px;border:solid #ab7c40;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg);}
+    @media (max-width:900px) {
+      .essay {padding:36px 21px 44px;}
+      .diagram {padding:22px 16px 24px;}
+      .branch ul {padding-inline:16px;}
+      .branch li {gap:10px;}
+      .cost {padding:27px;}
     }
-    @media (max-width:650px) {
-      .essay {padding:34px 19px 40px;}
-      .essay p, :lang(zh-CN) .essay p {font-size:16px;line-height:1.8;}
-      .essay code {font-size:.84em;}
-      .viz {margin:26px -9px 30px; padding:19px 14px 17px;}
-      .viz figcaption > span {display:block;margin-bottom:6px;}
-      .viz .key {gap:5px 13px;font-size:12px;}
-      .viz .rule {display:grid; margin:16px 0; padding:10px 12px;gap:3px;font-size:14px;}
-      .step {grid-template-columns:26px minmax(0,1fr);gap:7px 10px; padding:9px 0;}
-      .step-num {width:26px;height:26px;font-size:13px;}
-      .step .action {font-size:15px;padding:1px 0;}
-      .step .tool {grid-column:2; padding:9px 10px; font-size:14px;}
-      .step .tool b {font-size:13px;}
-      .step:not(:last-child):after {top:35px; left:12px; bottom:-9px;}
-      .step .tool code {white-space:normal;overflow-wrap:anywhere;}
-      .route {margin-left:36px;display:grid;gap:3px;}
-    }
-    @media print { .site-header, .essay footer {display:none;} .viz {break-inside:avoid; print-color-adjust:exact; -webkit-print-color-adjust:exact;} .essay {padding:0;} }
-    .picker-label {margin:10px 0 13px;font-size:14px;color:var(--muted);}
-    .picker {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
-    .picker button {display:grid;grid-template-columns:auto 1fr;text-align:left;align-items:center;gap:4px 6px;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:12px 15px;color:var(--ink-soft);background:var(--paper);line-height:1.42;font-variant-numeric:tabular-nums;}
-    .picker button[aria-pressed=true] {border-color:var(--pine);box-shadow:inset 0 0 0 1px var(--pine);color:var(--accent);background:#edf5f1;}
-    .picker button:hover {border-color:var(--pine);}
-    .picker span {justify-self:end;font-size:13px;}
-    .picker small {grid-column:1/-1;font-size:15px;}
-    .cost .key {margin:21px 0 4px;}
-    .metric {display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center;padding:11px 0 8px;}
-    .units, .split {display:flex;align-items:baseline;justify-content:space-between;gap:6px;}
-    .units span {font-weight:650;}
-    .scale {display:flex;overflow:hidden;height:17px;border-radius:4px;}
-    .scale .fir {width:var(--first);}
-    .scale .ref {flex:1;}
-    .split {margin-top:4px;font-size:14px;font-weight:600;}
-    .split span:first-child {color:var(--pine);}
-    .split span:last-child {color:var(--iris);}
-    .compare {overflow:auto;margin-top:10px;max-height:440px;}
-    .compare table {border-spacing:0;width:100%;font-size:13px;text-align:right;white-space:nowrap;}
-    .compare th,.compare td {padding:8px;border-bottom:1px solid var(--line-soft);}
-    .compare th:first-child {text-align:left;padding-left:0;position:sticky;left:0;background:white;font-weight:550;}
-    .compare thead th {position:sticky;top:0;background:var(--paper);z-index:1;color:var(--ink-soft);}
-    .compare thead th:first-child {z-index:2;}
-    .shares .scale {height:6px;margin:4px 0;}
-    .shares span {font-size:12px;}
     @media (max-width:740px) {
-      .picker {gap:6px;}
-      .picker button {display:flex;flex-direction:column;padding:9px 2px;text-align:center;gap:2px;}
-      .picker small, .picker span {font-size:12px;}
-      .metric {grid-template-columns:1fr; gap:5px;}
-      .split {font-size:13px;}
-      .picker-label {font-size:13px;}
-      .compare th:first-child {max-width:120px;white-space:normal;}
+      .essay {padding:30px 20px 38px;}
+      .essay p,:lang(zh-CN) .essay p {font-size:16px;}
+      .essay figure {margin-block:20px 28px;}
+      .diagram {max-width:470px;padding:20px 16px;}
+      .diagram figcaption {font-size:24px;margin-bottom:17px;}
+      .fork {display:none;}
+      .branches {display:flex;flex-direction:column;}
+      .branch h3 {min-height:54px;font-size:19px;}
+      .branch li {min-height:49px;font-size:18px;gap:15px;}
+      .branch ul {padding-inline:21px;}
+      .branch svg {width:22px;height:22px;}
+      .branch .intent {order:1;}
+      .handoff {margin:0;flex-direction:column;}
+      .handoff i {width:2px;height:21px;}
+      .handoff span {padding:8px 21px;}
+      .handoff i:last-child::after {right:auto;left:50%;top:auto;bottom:2px;transform:translateX(-50%) rotate(135deg);}
+      .cost {padding:22px 19px;}
+      .bar {font-size:21px;gap:7px;grid-template-columns:2.7em minmax(0,1fr) 2.7em;}
+      .bar i {height:25px;}
+      .tier,.legend span:first-child {font-size:17px;}
+      .legend {font-size:17px;margin-bottom:20px;}
+      .legend span + span {gap:6px;}
+      .tier + .tier {margin-top:20px;}
     }
-    @media (max-width:380px) {
-      .picker small {font-size:11px;}
-      .picker button {font-size:13px;}
-      .viz .key {gap:4px 9px;font-size:11px;}
-      .split {font-size:12px;}
+    @media (max-width:540px) {
+      .essay figure {margin-inline:-7px;}
+      .cost {padding:21px 14px;}
+      .tier,.legend {grid-template-columns:17% minmax(0,1fr);}
+      .legend {display:flex;justify-content:space-between;gap:4px;font-size:16px;}
+      .legend span:first-child {display:none;}
+      .legend span + span::before {width:11px;height:11px;}
+      .tier {grid-template-columns:1fr;gap:5px;}
+      .tier > span {font-size:16px;font-weight:550;color:var(--ink-soft);}
+      .bar {font-size:20px;grid-template-columns:2.8em minmax(0,1fr) 2.8em;}
+      .bar i {height:22px;}
+      .tier + .tier {margin-top:13px;}
+      .branch h3 {font-size:clamp(17px,4.9vw,19px);padding-inline:6px;}
     }
-
-    .viz .note a {white-space:normal;}
-    .cost h3 {font:650 17px/1.45 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif; margin:19px 0 5px;}
-    .targets {margin-top:13px;padding-bottom:14px;border-bottom:1px solid var(--line);}
-    .threshold {display:grid;grid-template-columns:150px minmax(0,1fr) 100px;align-items:center;gap:22px;padding:7px 0;}
-    .goal small {display:block;color:var(--muted);font-size:13px;}
-    .amount {text-align:right;}
-    .threshold .scale {height:13px;}
-    .threshold .split {font-size:13px;}
-    .cost .key {margin-top:13px;}
-    .cost .picker-label {margin:5px 0 11px;}
-    @media(max-width:740px){
-      .threshold {grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px 0;}
-      .threshold .measure {grid-column:1/-1;grid-row:2;}
-      .threshold .amount {grid-row:1;grid-column:2;font-size:14px;}
-      .goal small {display:inline-block;margin-left:7px;font-size:12px;}
-      .goal b {font-size:14px;}
-      .cost h3 {font-size:16px;}
+    @media print { .site-header,.essay footer {display:none;} .essay figure {break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;} }
+    @media(min-width:541px) {
+      .legend span:first-child {visibility:hidden;}
+      .tier > span {font-size:clamp(16px,2vw,19px);}
     }
-    @media(max-width:385px){.goal small {display:block;margin-left:0;}.threshold .split {font-size:12px;}}
+    @media(min-width:741px) and (max-width:900px) {
+      .handoff {font-size:17px;}
+      .handoff i {width:10%;}
+      .handoff span {padding-inline:3px;}
+      .branch h3 {font-size:18px;}
+    }
   </style>
 </head>
 <body id="top">
@@ -172,211 +138,54 @@
       <div class="byline"><a href="index_zh.html">关源伸</a> &nbsp;·&nbsp; <time datetime="2026-12-16">2026 年 12 月 16 日</time></div>
       <h1>Visual Coding 需要自己的语言和终端</h1>
     </header>
-    <p class="intro">让一个人伸手接住橘子。Blender 脚本顺利跑完，橘子却从掌心穿了过去。接下来，模型要找到出错的那几帧，改动作，重新渲染，再看一遍。</p>
-    <p>要在保证成片质量的前提下降低成本，我想先弄清楚，写首稿和反复修改各花了多少时间和钱。</p>
-    <h2>首稿之后，还要花多少？</h2>
-    <p>我把用代码生成或重建视频的过程分成两段。<strong>First Run</strong> 从创作要求到第一版成片。<strong>Refinement</strong> 包括此后的所有迭代，既有修复穿模这样的调试，也有让动作更自然、光线更柔和的创作调整。</p>
-    <p>我用 NVIDIA SANA 报告里 Fable 5.2 的两组记录做了个对照。牛顿摆可以看验收要求如何影响费用，人脸特写可以看时间具体花在哪一轮。这里用报告的首轮近似 First Run，一轮里可能已经改过多次代码。</p>
-    <figure id="cost" class="viz cost" aria-labelledby="cost-title">
-      <figcaption id="cost-title"><span>图 1</span>首稿和后续迭代，各占多少成本？</figcaption>
-      <div class="key"><span><i></i>First Run · 首轮</span><span><i></i>Refinement · 后续迭代</span></div>
-      <h3>牛顿摆重建 · 提高验收标准</h3>
-      <div class="small">用报告的逐轮评分回推，达到目标就停。下列门槛是我设定的，满分 10 分。条形表示费用占比。</div>
-      <div class="targets">
-        <div class="threshold">
-          <div class="goal"><b>目标 ≥ 6 分</b><small>1 轮 · 实得 6.25 分</small></div>
-          <div class="measure">
-            <div class="scale" style="--first:100.00000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-            <div class="split"><span>$25 · 100%</span><span>$0 · 0%</span></div>
-          </div>
-          <b class="amount">共 $25</b>
-        </div>
-        <div class="threshold">
-          <div class="goal"><b>目标 ≥ 7 分</b><small>2 轮 · 实得 7.75 分</small></div>
-          <div class="measure">
-            <div class="scale" style="--first:47.16981%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-            <div class="split"><span>$25 · 47.2%</span><span>$28 · 52.8%</span></div>
-          </div>
-          <b class="amount">共 $53</b>
-        </div>
-        <div class="threshold">
-          <div class="goal"><b>目标 ≥ 8 分</b><small>3 轮 · 实得 8.75 分</small></div>
-          <div class="measure">
-            <div class="scale" style="--first:30.12048%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-            <div class="split"><span>$25 · 30.1%</span><span>$58 · 69.9%</span></div>
-          </div>
-          <b class="amount">共 $83</b>
-        </div>
+    <p>用代码做视频，第一版跑通之后，还要花多少功夫才能得到想要的画面？</p>
+    <h2>要求越精细，迭代成本占比越高吗？</h2>
+    <p><strong>First Run</strong> 是从创作要求到首稿。<strong>Refinement</strong> 是此后的所有修改，既包括修复错误，也包括打磨画面和动作。</p>
+    <figure id="cost" class="cost" aria-label="不同精细度要求下的模型费用占比">
+      <div class="legend"><span>精细度</span><span>First Run</span><span>Refinement</span></div>
+      <div class="tier">
+        <span>精细度低</span>
+        <div class="bar" style="--pct:100%"><span>100%</span><i aria-hidden="true"></i><span>0%</span></div>
       </div>
-      <h3>《Tears of Steel》人脸重建 · 逐轮看投入</h3>
-      <div class="picker-label">选择在哪一轮停下，比较累计耗时、轮次和费用。</div>
-      <div class="picker" role="group" aria-label="选择结束轮次">
-        <button type="button" aria-pressed="false" aria-controls="stage-1" data-stage="1">
-          <b>第 1 轮</b><span>评分 3.25</span><small>1.9 h · $35</small>
-        </button>
-        <button type="button" aria-pressed="false" aria-controls="stage-2" data-stage="2">
-          <b>第 2 轮</b><span>评分 6.75</span><small>4.2 h · $68</small>
-        </button>
-        <button type="button" aria-pressed="true" aria-controls="stage-3" data-stage="3">
-          <b>第 3 轮</b><span>评分 6.5</span><small>7.3 h · ≈$119</small>
-        </button>
+      <div class="tier">
+        <span>精细度中</span>
+        <div class="bar" style="--pct:47%"><span>47%</span><i aria-hidden="true"></i><span>53%</span></div>
       </div>
-      <div aria-live="polite" aria-atomic="true">
-        <div id="stage-1" class="stage" role="group" aria-label="第 1 轮" hidden>
-          <div class="metric">
-            <div class="units"><b>耗时</b><span>1.9 h</span></div>
-            <div class="measure">
-              <div class="scale" style="--first:100.00000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-              <div class="split"><span>1.9 h · 100%</span><span>0 h · 0%</span></div>
-            </div>
-          </div>
-          <div class="metric">
-            <div class="units"><b>轮次</b><span>1 轮</span></div>
-            <div class="measure">
-              <div class="scale" style="--first:100.00000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-              <div class="split"><span>1 轮 · 100%</span><span>0 轮 · 0%</span></div>
-            </div>
-          </div>
-          <div class="metric">
-            <div class="units"><b>API 费用</b><span>$35</span></div>
-            <div class="measure">
-              <div class="scale" style="--first:100.00000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-              <div class="split"><span>$35 · 100%</span><span>$0 · 0%</span></div>
-            </div>
-          </div>
-        </div>
-        <div id="stage-2" class="stage" role="group" aria-label="第 2 轮" hidden>
-          <div class="metric">
-            <div class="units"><b>耗时</b><span>4.2 h</span></div>
-            <div class="measure">
-              <div class="scale" style="--first:45.23810%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-              <div class="split"><span>1.9 h · 45.2%</span><span>2.3 h · 54.8%</span></div>
-            </div>
-          </div>
-          <div class="metric">
-            <div class="units"><b>轮次</b><span>2 轮</span></div>
-            <div class="measure">
-              <div class="scale" style="--first:50.00000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-              <div class="split"><span>1 轮 · 50%</span><span>1 轮 · 50%</span></div>
-            </div>
-          </div>
-          <div class="metric">
-            <div class="units"><b>API 费用</b><span>$68</span></div>
-            <div class="measure">
-              <div class="scale" style="--first:51.47059%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-              <div class="split"><span>$35 · 51.5%</span><span>$33 · 48.5%</span></div>
-            </div>
-          </div>
-        </div>
-        <div id="stage-3" class="stage" role="group" aria-label="第 3 轮">
-          <div class="metric">
-            <div class="units"><b>耗时</b><span>7.3 h</span></div>
-            <div class="measure">
-              <div class="scale" style="--first:26.02740%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-              <div class="split"><span>1.9 h · 26%</span><span>5.4 h · 74%</span></div>
-            </div>
-          </div>
-          <div class="metric">
-            <div class="units"><b>轮次</b><span>3 轮</span></div>
-            <div class="measure">
-              <div class="scale" style="--first:33.33333%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-              <div class="split"><span>1 轮 · 33.3%</span><span>2 轮 · 66.7%</span></div>
-            </div>
-          </div>
-          <div class="metric">
-            <div class="units"><b>API 费用</b><span>≈$119</span></div>
-            <div class="measure">
-              <div class="scale" style="--first:29.41176%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
-              <div class="split"><span>$35 · 29.4%</span><span>≈$84 · 70.6%</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="note">数据来自 NVIDIA SANA 的 <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/">Can LLMs Replace Video Diffusion Models?</a> 人脸案例的耗时取<a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round">逐轮演示</a>中各轮最后显示的累计值（约 9.33、16.33、25.50 秒处）。API 费用以<a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-scaling">逐轮评分表</a>的模型成本近似，第三轮为估算值。视频计数器与表格略有出入，金额统一取表格值。</div>
-      <details>
-        <summary>展开对比 14 类任务的耗时、案例轮次和费用</summary>
-        <div class="small">耗时和费用来自分类汇总。轮次仅列评分表中对应案例的记录，横线表示未列出。后续费用 = 总费用 − 首轮费用。≥ 表示下限。 <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-cost">原表 ↗</a></div>
-        <div class="compare" tabindex="0" role="region" aria-label="14 类任务的时间与成本">
-          <table>
-          <thead><tr><th scope="col">任务</th><th scope="col">案例轮次</th><th scope="col">总耗时</th><th scope="col">首轮</th><th scope="col">后续</th><th scope="col">总计</th><th scope="col">费用占比 · 首轮 / 后续</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">场景与相机重建</th><td>—</td><td>1.9&nbsp;h</td><td>$28</td><td>$1</td><td>$29</td><td class="shares"><div class="scale" style="--first:96.5517%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>96.6% / 3.4%</span></td></tr>
-            <tr><th scope="row">刚体动力学</th><td>3</td><td>5.2&nbsp;h</td><td>$25</td><td>$58</td><td>$83</td><td class="shares"><div class="scale" style="--first:30.1205%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>30.1% / 69.9%</span></td></tr>
-            <tr><th scope="row">人体运动</th><td>2–7</td><td>11&nbsp;h</td><td>$74</td><td>$192</td><td>$266</td><td class="shares"><div class="scale" style="--first:27.8195%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>27.8% / 72.2%</span></td></tr>
-            <tr><th scope="row">布料模拟</th><td>1</td><td>1.7&nbsp;h</td><td>$21</td><td>$0</td><td>$21</td><td class="shares"><div class="scale" style="--first:100.0000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>100% / 0%</span></td></tr>
-            <tr><th scope="row">流体模拟</th><td>1–3</td><td>3.4&nbsp;h</td><td>$30</td><td>$28</td><td>$58</td><td class="shares"><div class="scale" style="--first:51.7241%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>51.7% / 48.3%</span></td></tr>
-            <tr><th scope="row">人脸重建</th><td>3</td><td>6.4&nbsp;h</td><td>$29</td><td>≥$64</td><td>≥$93</td><td class="shares"><div class="scale" style="--first:31.1828%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>≤31.2% / ≥68.8%</span></td></tr>
-            <tr><th scope="row">图像绘制</th><td>—</td><td>2.1&nbsp;h</td><td>$20</td><td>$0</td><td>$20</td><td class="shares"><div class="scale" style="--first:100.0000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>100% / 0%</span></td></tr>
-            <tr><th scope="row">材质与光照重建</th><td>—</td><td>2.4&nbsp;h</td><td>$35</td><td>$7</td><td>$42</td><td class="shares"><div class="scale" style="--first:83.3333%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>83.3% / 16.7%</span></td></tr>
-            <tr><th scope="row">高斯重建</th><td>—</td><td>2.3&nbsp;h</td><td>$36</td><td>$0</td><td>$36</td><td class="shares"><div class="scale" style="--first:100.0000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>100% / 0%</span></td></tr>
-            <tr><th scope="row">图生视频</th><td>—</td><td>19&nbsp;h</td><td>$27</td><td>$645</td><td>$672</td><td class="shares"><div class="scale" style="--first:4.0179%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>4% / 96%</span></td></tr>
-            <tr><th scope="row">文生视频</th><td>—</td><td>4.9&nbsp;h</td><td>$23</td><td>$53</td><td>$76</td><td class="shares"><div class="scale" style="--first:30.2632%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>30.3% / 69.7%</span></td></tr>
-            <tr><th scope="row">剧本成片</th><td>—</td><td>48&nbsp;h</td><td>$62</td><td>≥$791</td><td>≥$853</td><td class="shares"><div class="scale" style="--first:7.2685%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>≤7.3% / ≥92.7%</span></td></tr>
-            <tr><th scope="row">游戏重建</th><td>—</td><td>6.6&nbsp;h</td><td>$23</td><td>$207</td><td>$230</td><td class="shares"><div class="scale" style="--first:10.0000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>10% / 90%</span></td></tr>
-            <tr><th scope="row">游戏生成</th><td>—</td><td>1.8&nbsp;h</td><td>$44</td><td>$0</td><td>$44</td><td class="shares"><div class="scale" style="--first:100.0000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>100% / 0%</span></td></tr>
-          </tbody></table>
-        </div>
-      </details>
-    </figure>
-    <script>
-      (() => {
-        const controls = document.querySelectorAll('#cost [data-stage]');
-        for (const choice of controls) {
-          choice.addEventListener('click', () => {
-            for (const button of controls) {
-              const selected = choice === button;
-              button.setAttribute('aria-pressed', String(selected));
-              document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
-            }
-          });
-        }
-      })();
-    </script>
-    <p>同一个牛顿摆，验收门槛从 6 分提到 8 分，后续迭代的费用占比就从 0 升到约 70%。首稿始终只花了 25 美元。</p>
-    <p>人脸重建里，首轮拟合面部关键点，后两轮处理皮肤、光照和眼部细节，花掉了约 <strong>74% 的时间和 71% 的费用</strong>。但第三轮又用了 3.1 小时，两位模型评审的平均分却从 6.75 降到 6.50。知道什么时候停，同样能省钱。</p>
-    <p>我猜，动作和细节要求越精细，模型往往要花越多时间反复调整。这还需要更多同一任务、不同验收标准的对照。仅凭场景看起来有多复杂，很难预判迭代成本。</p>
-    <h2>语言和终端分别能省下哪一步？</h2>
-    <p>要让 Visual Coding 稳定地工作，我希望在渲染器之上加两样东西，一门能描述动作的语言，以及一个能检查画面的终端。连接它们的是<strong>可验证的约束</strong>。模型写下「接住」，既调用了一个动作，也告诉了程序该检查什么。</p>
-    <figure id="trace" class="viz" aria-labelledby="trace-caption">
-      <figcaption id="trace-caption"><span>图 2</span>从写下「接住」到确认接住</figcaption>
-      <div class="rule"><b>可验证的约束</b><span>从接住到主动松手，橘子始终留在手中。</span></div>
-      <ol class="trace">
-        <li class="phase"><span>First Run</span> <small>首稿生成</small></li>
-        <li class="step lang">
-          <span class="step-num" aria-hidden="true">1</span>
-          <span class="action">写出动作</span>
-          <div class="tool"><b>Visual Programming Language</b><span>写下 <code>person.catch(orange)</code>，让动作库协调手和橘子的轨迹。</span></div>
-        </li>
-        <li class="step run">
-          <span class="step-num" aria-hidden="true">2</span>
-          <span class="action">运行并渲染</span>
-          <div class="tool"><b>执行环境与渲染器</b><span>生成首稿，保留每帧的物体位置，以及动作对应的代码。</span></div>
-        </li>
-        <li class="phase"><span>Refinement</span> <small>后续迭代</small></li>
-        <li class="step term">
-          <span class="step-num" aria-hidden="true">3</span>
-          <span class="action">检查与定位</span>
-          <div class="tool"><b>Visual Terminal</b><span>自动定位橘子意外离手的帧。错误日志记录物体和时间，Visual Traceback 指向调用 <code>catch</code> 的代码。</span></div>
-        </li>
-        <li class="step lang">
-          <span class="step-num" aria-hidden="true">4</span>
-          <span class="action">修改动作</span>
-          <div class="tool"><b>Visual Programming Language</b><span>模型调整手指合拢的时机，底层工具更新相关轨迹，重新渲染受影响的片段。</span></div>
-        </li>
-        <li class="step term">
-          <span class="step-num" aria-hidden="true">5</span>
-          <span class="action">复查与停止</span>
-          <div class="tool"><b>Visual Terminal</b><span>重新渲染后自动复查约束，决定是否还需要模型介入。</span></div>
-        </li>
-      </ol>
-      <div class="route">
-        <span>未通过 <b>↶ 返回第 4 步</b></span>
-        <span>通过 <b>→ 判断动作是否自然</b></span>
+      <div class="tier">
+        <span>精细度高</span>
+        <div class="bar" style="--pct:30%"><span>30%</span><i aria-hidden="true"></i><span>70%</span></div>
       </div>
     </figure>
-    <p><strong>Visual Programming Language</strong> 可以是一门专用语言，也可以是 Python 库。写首稿时，模型可以复用动作，少写底层代码，也少一些出错的机会。修改时，想让人晚半秒接住橘子，只需改一处时间参数。</p>
-    <p><strong>Visual Terminal</strong> 的目标是缩短调试过程。普通终端报告脚本有没有报错，视觉终端还要看动作有没有做到。它可以接手选帧、检查和复查，让模型只在需要修改时回来。即使所有约束都通过，接橘子的姿态是否自然，仍然需要看画面来判断。</p>
-    <p class="question">我想验证的是，在成片质量相同的前提下，首稿能省下多少时间和 API 费用？后续调试又能让大模型少介入几次？</p>
+    <p>我的猜想是，要求越精细，后续迭代往往占去越多成本。图中比例来自 <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-scaling">SANA 的一组逐轮记录</a>。我按不同验收门槛回推了模型费用占比，用来说明这一趋势。</p>
+    <h2>语言和终端各自能省下什么？</h2>
+    <p>我希望模型写下创作意图时，也能把其中可以检查的部分交给程序。这样，语言和终端就能共用同一套约束。</p>
+    <figure id="trace" class="diagram" aria-labelledby="diagram-title">
+      <figcaption id="diagram-title">Visual Coding</figcaption>
+      <svg class="fork" viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M500 5V19M190 41V28 Q190 19 200 19H800 Q810 19 810 28V41M185 35L190 41L195 35M805 35L810 41L815 35"/>
+      </svg>
+      <div class="branches">
+        <div class="branch">
+          <h3>Visual Programming Language</h3>
+          <ul>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>提高表达效率</li>
+            <li class="intent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a6 6 0 1 0 6 6M12 2a10 10 0 1 0 10 10M12 12l9-9m-4 0v4h4"/></svg>明确创作意图</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 6 9 9 10 3-1 9-5 9-10V6l-9-4Zm-4 10 3 3 5-6"/></svg>减少错误</li>
+          </ul>
+        </div>
+        <div class="handoff"><i aria-hidden="true"></i><span>可验证的约束</span><i aria-hidden="true"></i></div>
+        <div class="branch">
+          <h3>Visual Terminal</h3>
+          <ul>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 10A7.5 7.5 0 1 1 2.5 10a7.5 7.5 0 1 1 15 0ZM15.5 15.5 22 22"/></svg>自动检查</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9h2M8 11l4 4 10-11"/></svg>自动验证</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0ZM9 9h6v6H9Z"/></svg>辅助停止</li>
+          </ul>
+        </div>
+      </div>
+    </figure>
+    <p><strong>Visual Programming Language</strong> 让模型直接描述场景、动作和镜头。它可以是一门专用语言，也可以是一个 Python 库。首稿少写底层代码，后续修改也能保留原有的约束。</p>
+    <p><strong>Visual Terminal</strong> 负责检查渲染结果。它把出错的帧和物体追溯到对应代码，修改后自动复查，约束都满足时就建议停止调试。至于画面是否自然，仍然需要审美判断。</p>
     <footer>
       <a href="index_zh.html#blog">&larr; 返回博客</a>
       <a href="#top">回到顶部 &uarr;</a>
