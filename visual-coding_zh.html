@@ -20,7 +20,7 @@
   <script src="analytics-config.js?v=20261208-1" defer></script>
   <script src="site.js?v=20261209-4" defer></script>
   <style>
-    .essay {max-width:1024px; margin:auto; padding:52px 28px 60px; --green:#166458; --violet:#6252a1;}
+    .essay {max-width:1024px; margin:auto; padding:52px 28px 60px; --column-gap:clamp(6px,1.6vw,14px); --green:#166458; --violet:#6252a1;}
     .essay :is(header,p,h2,footer,figure) {max-width:730px;margin-inline:auto;}
     .byline,.essay footer {color:var(--muted);font-size:14px;}
     .essay h1,.essay h2 {font-family:var(--serif);line-height:1.3;text-wrap:balance;letter-spacing:-.018em;}
@@ -33,23 +33,41 @@
     .essay p a {text-decoration:underline;text-decoration-color:#94afa6;text-underline-offset:4px;}
     .essay footer {display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:38px;padding-top:19px;}
     .essay figure {margin:24px auto 30px;line-height:1.35;scroll-margin-top:8px;}
-    .cost,.diagram {background:white;border:1px solid var(--line);border-radius:14px;}
-    .essay .cost {padding:27px 28px;margin-bottom:20px;}
-    .legend,.tier {display:grid;grid-template-columns:19% 1fr 1fr;align-items:center;}
-    .legend {font-weight:650;font-size:clamp(18px,2.1vw,22px);margin-bottom:25px;}
-    .legend span:first-child {font-size:18px;color:var(--muted);}
-    .legend span + span {display:flex;align-items:center;gap:9px;color:var(--green);}
-    .legend span:last-child {color:var(--violet);justify-self:end;}
-    .legend span + span::before {content:"";background:currentColor;width:13px;height:13px;border-radius:3px;}
-    .tier {grid-template-columns:19% 1fr; font-size:20px;font-weight:600;}
-    .tier + .tier {margin-top:24px;}
-    .bar {display:grid;grid-template-columns:3em minmax(0,1fr) 3em;align-items:center;gap:14px;font-size:clamp(22px,2.8vw,25px);font-weight:670;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
-    .bar span:first-child {color:var(--green);}
-    .bar span:last-child {color:var(--violet);text-align:right;}
-    .bar i {height:31px;border-radius:6px;background:linear-gradient(to right,var(--green) 0 var(--pct),var(--violet) var(--pct) 100%);}
-    .essay .samples {margin-block:0 22px;}
-    .stills {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.6vw,14px);color:var(--ink);font-size:17px;font-weight:600;text-align:center;}
-    .stills img {display:block;width:100%;height:auto;border-radius:10px;margin-bottom:8px;}
+    .diagram {background:white;border:1px solid var(--line);border-radius:14px;}
+    .essay .cost {margin-bottom:10px;padding:19px 0 0;border-top:1px solid var(--line);}
+    .cost figcaption {display:flex;align-items:center;column-gap:26px;row-gap:8px;flex-wrap:wrap;font-size:17px;font-weight:610;}
+    .cost figcaption b {margin-right:auto;font-weight:620;}
+    .draft {color:var(--green);}
+    .refine {color:var(--violet);}
+    .legend-item {display:inline-flex;align-items:center;gap:9px;}
+    .legend-item i {display:grid;place-items:center;width:27px;height:2px;background:currentColor;}
+    .legend-item i::before,.mark::before {content:"";width:9px;height:9px;border-radius:50%;background:currentColor;transform:translateY(-3.5px);}
+    .refine i::before,.refine.mark::before {border-radius:1.5px;transform:translateY(-3.5px) rotate(45deg);}
+    .plot {width:calc((100% + var(--column-gap)) * 2 / 3);position:relative;height:clamp(125px,20vw,148px);margin:52px auto 44px;}
+    .plot svg {position:absolute;width:100%;height:100%;inset:0;overflow:visible;fill:none;}
+    .plot path {stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
+    .plot .guide {color:#cfdad6;stroke-width:1.2;stroke-dasharray:2 5;}
+    .mark {position:absolute;left:var(--x);top:calc(100% - var(--share));display:grid;place-items:center;width:0;height:0;}
+    .mark::before {position:absolute;transform:none;box-shadow:0 0 0 1.6px var(--paper);}
+    .mark.refine::before {transform:rotate(45deg);}
+    .mark b {position:absolute;white-space:nowrap;font-size:clamp(19px,3.1vw,24px);font-weight:650;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;}
+    .mark.above b {bottom:12px;}
+    .mark.below b {top:12px;}
+    .levels {display:grid;grid-template-columns:repeat(3,1fr);gap:var(--column-gap);font-weight:610;text-align:center;font-size:17px;}
+    .essay .notes {max-width:730px;margin:28px auto 0;}
+    .notes h3 {color:var(--dot);margin:0 0 8px;font-size:21px;letter-spacing:-.018em;line-height:1.4;}
+    .notes h3 span {color:var(--muted);font-size:.87em;font-weight:480;display:inline-block;margin-left:.5em;}
+    .notes p {margin-block:8px;}
+    .notes ul {margin:10px 0 0;padding-left:1.28em;line-height:1.72;color:var(--ink-soft);font-size:18px;}
+    :lang(zh-CN) .notes ul {font-size:17px;line-height:1.85;}
+    .notes li {padding-inline-start:.17em;}
+    .notes li + li {margin-top:7px;}
+    .notes li::marker {color:var(--dot);}
+    .language {--dot:var(--green);}
+    .terminal {--dot:var(--violet);}
+    .essay .samples {margin-block:0 20px;}
+    .stills {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--column-gap);color:var(--ink);font-size:17px;font-weight:600;text-align:center;}
+    .stills img {display:block;width:100%;height:auto;border-radius:10px;}
     .stills:hover {text-decoration:none;color:var(--accent);}
     .samples figcaption {display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:3px 14px;margin-top:13px;color:var(--muted);font-size:13px;line-height:1.5;text-align:center;}
     .samples figcaption a {font-weight:600;}
@@ -90,36 +108,29 @@
       .handoff i {width:2px;height:21px;}
       .handoff span {padding:8px 21px;}
       .handoff i:last-child::after {right:auto;left:50%;top:auto;bottom:2px;transform:translateX(-50%) rotate(135deg);}
-      .essay .cost {padding:22px 19px;margin-bottom:16px;}
-      .bar {font-size:21px;gap:7px;grid-template-columns:2.7em minmax(0,1fr) 2.7em;}
-      .bar i {height:25px;}
-      .tier,.legend span:first-child {font-size:17px;}
-      .legend {font-size:17px;margin-bottom:20px;}
-      .legend span + span {gap:6px;}
-      .tier + .tier {margin-top:20px;}
     }
     @media (max-width:540px) {
-      .essay .cost {padding:21px 14px;}
-      .stills {font-size:14px;}
-      .stills img {border-radius:6px;margin-bottom:5px;}
+      .cost figcaption {justify-content:center;font-size:15px;column-gap:21px;}
+      .cost figcaption b {flex-basis:100%;text-align:center;}
+      .plot {margin:45px auto 43px;}
+      .plot path:not(.guide) {stroke-width:2.5;}
+      .levels {font-size:14px;}
+      .legend-item i {width:23px;}
+      .mark::before {box-shadow:0 0 0 1px var(--paper);}
+      .mark::before,.legend-item i::before {width:7px;height:7px;}
+      .legend-item i::before {transform:translateY(-2.5px);}
+      .refine i::before {transform:translateY(-2.5px) rotate(45deg);}
+      .mark.above b {bottom:14px;}
+      .mark.below b {top:14px;}
+      .notes h3 {font-size:19px;}
+      .notes h3 span {display:block;margin:2px 0 0;}
+      .notes ul,:lang(zh-CN) .notes ul {font-size:16px;padding-left:1.15em;}
+      .stills img {border-radius:6px;}
       .samples figcaption {margin-top:10px;font-size:12px;}
       .samples figcaption > a {flex-basis:100%;font-size:14px;}
-      .tier,.legend {grid-template-columns:17% minmax(0,1fr);}
-      .legend {display:flex;justify-content:space-between;gap:4px;font-size:16px;}
-      .legend span:first-child {display:none;}
-      .legend span + span::before {width:11px;height:11px;}
-      .tier {grid-template-columns:1fr;gap:5px;}
-      .tier > span {font-size:16px;font-weight:550;color:var(--ink-soft);}
-      .bar {font-size:20px;grid-template-columns:2.8em minmax(0,1fr) 2.8em;}
-      .bar i {height:22px;}
-      .tier + .tier {margin-top:13px;}
       .branch h3 {font-size:clamp(17px,4.9vw,19px);padding-inline:6px;}
     }
     @media print { .site-header,.essay footer {display:none;} .essay figure {break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;} }
-    @media(min-width:541px) {
-      .legend span:first-child {visibility:hidden;}
-      .tier > span {font-size:clamp(16px,2vw,19px);}
-    }
   </style>
 </head>
 <body id="top">
@@ -139,38 +150,44 @@
       <div class="byline"><a href="index_zh.html">关源伸</a> &nbsp;·&nbsp; <time datetime="2026-12-16">2026 年 12 月 16 日</time></div>
       <h1>Visual Coding 需要自己的语言和终端</h1>
     </header>
-    <p>用代码做视频，第一版跑通之后，还要花多少功夫才能得到想要的画面？</p>
-    <h2>要求越精细，迭代成本占比越高吗？</h2>
-    <p><strong>First Run</strong> 是从创作要求到首稿。<strong>Refinement</strong> 是此后的所有修改，既包括修复错误，也包括打磨画面和动作。</p>
-    <figure id="cost" class="cost" aria-label="不同精细度要求下的模型费用占比">
-      <div class="legend"><span>精细度</span><span>First Run</span><span>Refinement</span></div>
-      <div class="tier">
-        <span>精细度低</span>
-        <div class="bar" style="--pct:100%"><span>100%</span><i aria-hidden="true"></i><span>0%</span></div>
+    <h2>如何计算 Visual Coding 的成本</h2>
+    <p>Visual Coding 的成本分为两部分。<strong>Drafting</strong> 是从创作要求到首稿的过程。<strong>Refinement</strong> 是此后的所有修改，既包括修复错误，也包括打磨画面和动作。</p>
+    <p>以首稿完成为界，分别统计两段的耗时、模型交互轮次和 API 费用。用首稿之后的 API 费用除以总费用，就能得到 Refinement 的费用占比。</p>
+    <figure id="cost" class="cost" aria-labelledby="cost-title">
+      <figcaption>
+        <b id="cost-title">模型费用占比</b>
+        <span class="legend-item draft"><i aria-hidden="true"></i>Drafting</span>
+        <span class="legend-item refine"><i aria-hidden="true"></i>Refinement</span>
+      </figcaption>
+      <div class="plot" role="img" aria-label="低精细度 100% Drafting, 0% Refinement. 中等精细度 47% Drafting, 53% Refinement. 高精细度 30% Drafting, 70% Refinement.">
+        <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="guide" d="M0 0V100 M100 0V22 M100 78V100 M200 30V70"/>
+          <path class="draft" d="M0 0 C35 0 60 43 100 53 S164 70 200 70"/>
+          <path class="refine" d="M0 100 C35 100 60 57 100 47 S164 30 200 30"/>
+        </svg>
+        <span class="mark draft above" style="--x:0%;--share:100%"><b>100%</b></span>
+        <span class="mark refine below" style="--x:0%;--share:0%"><b>0%</b></span>
+        <span class="mark draft below" style="--x:50%;--share:47%"><b>47%</b></span>
+        <span class="mark refine above" style="--x:50%;--share:53%"><b>53%</b></span>
+        <span class="mark draft below" style="--x:100%;--share:30%"><b>30%</b></span>
+        <span class="mark refine above" style="--x:100%;--share:70%"><b>70%</b></span>
       </div>
-      <div class="tier">
-        <span>精细度中</span>
-        <div class="bar" style="--pct:47%"><span>47%</span><i aria-hidden="true"></i><span>53%</span></div>
-      </div>
-      <div class="tier">
-        <span>精细度高</span>
-        <div class="bar" style="--pct:30%"><span>30%</span><i aria-hidden="true"></i><span>70%</span></div>
-      </div>
+      <div class="levels" aria-hidden="true"><span>低精细度</span><span>中等精细度</span><span>高精细度</span></div>
     </figure>
     <figure id="detail" class="samples">
       <a class="stills" href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round" title="查看 SANA 同一镜头的逐步重建演示">
-        <span><img src="visual-detail-low.webp" width="480" height="360" alt="早期重建，脸部轮廓粗略，眼睛缺少细节">低精细度</span>
-        <span><img src="visual-detail-medium.webp" width="480" height="360" alt="中期重建，五官和面部阴影逐渐清晰">中等精细度</span>
-        <span><img src="visual-detail-high.webp" width="480" height="360" alt="后期重建，眼神和皮肤纹理更自然">高精细度</span>
+        <span><img src="visual-detail-low.webp" width="480" height="360" alt="早期重建，脸部轮廓粗略，眼睛缺少细节"></span>
+        <span><img src="visual-detail-medium.webp" width="480" height="360" alt="中期重建，五官和面部阴影逐渐清晰"></span>
+        <span><img src="visual-detail-high.webp" width="480" height="360" alt="后期重建，眼神和皮肤纹理更自然"></span>
       </a>
       <figcaption>
-        <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round">画面截自 SANA 重建演示 ↗</a>
+        <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round">精细度示意 · SANA 人脸重建 ↗</a>
         <span><i>Tears of Steel</i> © <a href="https://mango.blender.org/">Blender Foundation</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span>
       </figcaption>
     </figure>
-    <p>我的猜想是，画面要求越精细，后续迭代的成本占比越高。三张人脸特写仅示意精细度。我用 <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-scaling">SANA 牛顿摆实验的逐轮记录</a>，按不同验收门槛估算了图中的模型费用占比。</p>
-    <h2>语言和终端各自能省下什么？</h2>
-    <p>我希望模型写下创作意图时，也能把其中可以检查的部分交给程序。这样，语言和终端就能共用同一套约束。</p>
+    <p>在这组估算中，<strong>画面要求越精细，后续迭代的费用占比越高。</strong>我用 <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-scaling">SANA 牛顿摆实验的逐轮记录</a>做了计算，把首轮结果当作首稿，达到目标评分就停止计费。人脸特写仅用于对比精细度。</p>
+    <h2 id="coding">Visual Coding 不只是 Coding</h2>
+    <p>“跟拍主角，让他始终在画面中央。”即使程序顺利跑完，主角也可能一转弯就出了画。除了通用编程语言和终端，Visual Coding 还需要自己的语言来表达创作意图，也需要自己的 Visual Terminal 来检查渲染结果。</p>
     <figure id="trace" class="diagram" aria-labelledby="diagram-title">
       <figcaption id="diagram-title">Visual Coding</figcaption>
       <svg class="fork" viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">
@@ -196,8 +213,25 @@
         </div>
       </div>
     </figure>
-    <p><strong>Visual Programming Language</strong> 让模型直接描述场景、动作和镜头。它可以是一门专用语言，也可以是一个 Python 库。首稿少写底层代码，后续修改也能保留原有的约束。</p>
-    <p><strong>Visual Terminal</strong> 负责检查渲染结果。它把出错的帧和物体追溯到对应代码，修改后自动复查，约束都满足时就建议停止调试。至于画面是否自然，仍然需要审美判断。</p>
+    <section class="notes language">
+      <h3>Visual Programming Language<span>抽象层应该具备哪些性质？</span></h3>
+      <p>这层抽象可以是一门专用语言，也可以是一个 Python 库。它要让模型用更少的代码写出首稿，也要让模型修改一个动作时，不必重写整段场景。</p>
+      <ul>
+        <li><strong>能直接表达意图。</strong>用“跟拍”描述相机与主角的关系，把逐帧计算相机位置的工作交给程序。</li>
+        <li><strong>能组合，也能单独修改。</strong>把角色动作与镜头运动分开定义。主角改走另一条路，跟拍规则依然有效。</li>
+        <li><strong>能写出可验证的约束。</strong>给“居中”设一个允许偏差，程序就能逐帧判断主角是否偏离了画面中心。</li>
+      </ul>
+    </section>
+    <section class="notes terminal">
+      <h3>Visual Terminal<span>哪些调试工作可以交给程序？</span></h3>
+      <ul>
+        <li><strong>自动检查。</strong>按约束扫描画面，找出主角偏离中心的时间段，让模型只看出问题的片段。</li>
+        <li><strong>定位错误。</strong>在错误日志里记录异常帧、对象和偏差，用 Visual Traceback 追溯到对应的镜头代码。</li>
+        <li><strong>自动验证。</strong>修改后复查出错片段，同时检查原本满足的约束有没有被破坏。</li>
+        <li><strong>辅助停止。</strong>当所有可检查的约束都已满足，提示模型可以结束调试。镜头是否自然，仍需要审美判断。</li>
+      </ul>
+    </section>
+    <p>怎样判断 Visual Terminal 是否有效？在同等画面质量下，看模型少介入了几轮，调试省了多少时间和 API 费用。</p>
     <footer>
       <a href="index_zh.html#blog">&larr; 返回博客</a>
       <a href="#top">回到顶部 &uarr;</a>
