@@ -33,46 +33,126 @@
     .essay code { color: var(--accent); font: .88em var(--mono); background: var(--tint); padding: 2px 5px; border-radius: 4px; white-space: nowrap; }
     .essay p.question { margin-block: 28px 44px; padding-left: 20px; border-left: 3px solid var(--amber); color: var(--accent); font-weight: 550; }
     .essay footer { border-top: 1px solid var(--line); padding-top: 20px; display: flex; justify-content: space-between; }
-    /* The middle row links a declared intent to the checks that use it. */
-    .framework { margin: 40px auto; padding: 28px 24px; background: white; border: 1px solid var(--line); border-radius: 12px; }
-    .framework figcaption { text-align:center; font-size: 20px; font-weight: 650; line-height: 1.4; text-wrap: balance; }
-    .fork { display: block; width: 100%; height: 44px; color: #96aaa4; }
-    .flow { display: grid; grid-template-columns: 36% 28% 36%; align-items: stretch; }
-    .branch { --tone:#18554c; --tint:#eff6f1; --rule:#d6e7de; background:var(--tint); border-radius:9px; padding: 0 18px 6px; color:var(--tone); }
-    .terminal { --tone:#494480; --tint:#f4f3fb; --rule:#dfddf0; }
-    .branch h3 { font-size: clamp(16px,1.95vw,19px); line-height:1.2; margin:0; display:flex; min-height:70px; align-items:center; letter-spacing:-.02em; }
-    .branch dl { margin: 0; }
-    .branch dl > div { border-top:1px solid var(--rule); min-height:76px; padding: 12px 0; display:flex; flex-direction:column; justify-content:center; }
-    .branch dt, .bridge b { font-size:16px; line-height:1.35; font-weight:650; }
-    .branch dt span { font-weight:450; font-size:13px; margin-left:6px; }
-    .branch dd, .bridge small { display:block; color:var(--ink-soft); font-size:14px; line-height:1.48; margin:5px 0 0; }
-    .bridge { align-self: center; margin-top:64px; display:flex; align-items:center; justify-content:center; color:var(--amber); text-align:center; }
-    .bridge div { width: 78%; padding: 15px 9px; border: 1px solid var(--amber-line); background: var(--amber-bg); border-radius: 8px; text-wrap: balance; line-height: 1.3; }
-    .bridge i { flex:1; height:1.5px; background:currentColor; position:relative; }
-    .bridge i:after { content:""; position:absolute; top:50%; right:1px; width:6px; height:6px; border:solid currentColor; border-width: 1.5px 1.5px 0 0; transform: translateY(-50%) rotate(45deg); }
-    @media(max-width:860px) {
-      .essay {padding: 36px 22px 45px;}
-      .framework {max-width:590px; padding:20px 16px;}
-      .framework figcaption {margin: 0 auto 18px; font-size:18px;}
-      .fork {display:none;}
-      .flow {display:flex; flex-direction:column;}
-      .branch h3 {min-height:52px; font-size:17px;}
-      .branch dl {display:flex; flex-direction:column;}
-      .branch dl > div {min-height:0; padding:10px 0;}
-      .branch dl > .intent {order:1;}
-      .branch dd {margin-top:3px;}
-      .bridge {margin:0; flex-direction:column; width:100%;}
-      .bridge i {width:1.5px; height:23px; flex:none;}
-      .bridge i:after {right:auto; left:50%; top:auto; bottom:1px; transform:translateX(-50%) rotate(135deg);}
-      .bridge div {width:90%; padding:12px 6px;}
+    .viz { --pine:#196354; --iris:#605799; --soft:#656f6c; margin:32px auto 38px; padding:26px 30px 23px; background:white; border:1px solid var(--line); border-radius:12px; font-size:15px; line-height:1.55; font-variant-numeric:tabular-nums; }
+    .viz figcaption { font-size:clamp(19px,2.4vw,23px); font-weight:650; text-wrap:balance; letter-spacing:-.02em; line-height:1.36; }
+    .viz figcaption > span {color:var(--muted); font:600 13px var(--mono); text-transform:uppercase; letter-spacing:.03em; display:inline-block; margin-right:14px; vertical-align:3px;}
+    .viz .key {display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-soft);margin:15px 0 16px;}
+    .key span, .key b {display:inline-flex;align-items:center;gap:7px;}
+    .key i {height:11px;width:11px;flex:none;border-radius:3px;}
+    .fir, .key span:first-child i {background:var(--pine);}
+    .ref, .key span:nth-child(2) i {background:var(--iris);}
+    .viz .small, .viz .note, .viz summary {font-size:13px;line-height:1.62;color:#51615b;}
+    .note a, .essay p a {text-decoration:underline; text-underline-offset:3px; text-decoration-color:#94a9a2;}
+    .note a:hover,.essay p a:hover {text-decoration-color:currentColor;}
+    .viz .note {border-top:1px solid var(--line); padding-top:13px; margin-top:16px;}
+    .viz .note a {white-space:nowrap;}
+    .viz summary {cursor:pointer; color:var(--accent); font-weight:600; padding:11px 0 0;}
+    .viz summary:hover {text-decoration:underline;}
+    .viz details[open] summary {padding-bottom:9px;}
+    .viz .rule {background:var(--amber-bg);color:#684813;display:flex;gap:5px 20px;flex-wrap:wrap;padding:12px 16px;margin:20px 0;border-radius:6px; font-size:15px;align-items:baseline;}
+    .trace {margin:0;list-style:none; padding:0;}
+    .trace .phase {position:relative; display:flex; align-items:center; gap:10px; margin:17px 0 4px;}
+    .trace .phase:after {content:''; height:1px; flex:1; background:var(--line);}
+    .trace .phase span {font-weight:700; font-size:16px;letter-spacing:-.01em;}
+    .trace .phase small {color:var(--muted);font-size:13px;}
+    .step {display:grid;gap:16px;grid-template-columns:32px 24% 1fr;align-items:start;position:relative;padding:11px 0;}
+    .step:not(:last-child):after {content:'';position:absolute;left:15px;width:2px;background:#dce4df;top:43px;bottom:-11px;}
+    .step:has(+ .phase):after {display:none;}
+    .step-num {display:grid;place-items:center;width:32px;height:32px;background:var(--lc);color:white;font:600 14px var(--mono);border-radius:50%;}
+    .step .action {font-weight:650; font-size:16px;padding:3px 0;}
+    .step.lang {--lc:var(--pine);--bg:#edf5f1;}
+    .step.run {--lc:#54635d;--bg:#f1f4f2;}
+    .step.term {--lc:var(--iris);--bg:#f4f2fb;}
+    .step .tool {display:grid;gap:3px;background:var(--bg);border-left:3px solid var(--lc);border-radius:0 6px 6px 0;padding:10px 15px; color:var(--ink-soft);font-size:14.5px;}
+    .step .tool b {color:var(--lc); line-height:1.4; font-weight:650;}
+    .step .tool code {padding:0;background:none;color:var(--lc);font-weight:550;}
+    .route {margin-left:calc(24% + 64px); display:flex; align-items:baseline; gap:7px 20px;justify-content:flex-start; flex-wrap:wrap;color:var(--muted);font-size:13px;}
+    .route b {color:var(--pine); font-weight:600; padding-left:4px;}
+    .route span:first-child b {color:var(--iris);}
+    @media (max-width:820px) {
+      .essay {padding:36px 22px 48px;}
+      .viz {padding:22px 20px;}
+      .step {grid-template-columns:32px 22% 1fr;gap:12px;}
+      .route {margin-left:calc(22% + 56px);}
     }
-    @media(max-width:540px) {
-      .essay p, :lang(zh-CN) .essay p {font-size:16px;}
-      .framework {margin:30px -9px; padding:18px 11px;}
-      .branch {padding-inline:14px;}
-      .branch h3 {font-size:16px;}
-      .branch dt, .bridge b {font-size:15px;}
+    @media (max-width:650px) {
+      .essay {padding:34px 19px 40px;}
+      .essay p, :lang(zh-CN) .essay p {font-size:16px;line-height:1.8;}
+      .essay code {font-size:.84em;}
+      .viz {margin:26px -9px 30px; padding:19px 14px 17px;}
+      .viz figcaption > span {display:block;margin-bottom:6px;}
+      .viz .key {gap:5px 13px;font-size:12px;}
+      .viz .rule {display:grid; margin:16px 0; padding:10px 12px;gap:3px;font-size:14px;}
+      .step {grid-template-columns:26px minmax(0,1fr);gap:7px 10px; padding:9px 0;}
+      .step-num {width:26px;height:26px;font-size:13px;}
+      .step .action {font-size:15px;padding:1px 0;}
+      .step .tool {grid-column:2; padding:9px 10px; font-size:14px;}
+      .step .tool b {font-size:13px;}
+      .step:not(:last-child):after {top:35px; left:12px; bottom:-9px;}
+      .step .tool code {white-space:normal;overflow-wrap:anywhere;}
+      .route {margin-left:36px;display:grid;gap:3px;}
     }
+    @media print { .site-header, .essay footer {display:none;} .viz {break-inside:avoid; print-color-adjust:exact; -webkit-print-color-adjust:exact;} .essay {padding:0;} }
+    .picker-label {margin:10px 0 13px;font-size:14px;color:var(--muted);}
+    .picker {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+    .picker button {display:grid;grid-template-columns:auto 1fr;text-align:left;align-items:center;gap:4px 6px;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:12px 15px;color:var(--ink-soft);background:var(--paper);line-height:1.42;font-variant-numeric:tabular-nums;}
+    .picker button[aria-pressed=true] {border-color:var(--pine);box-shadow:inset 0 0 0 1px var(--pine);color:var(--accent);background:#edf5f1;}
+    .picker button:hover {border-color:var(--pine);}
+    .picker span {justify-self:end;font-size:13px;}
+    .picker small {grid-column:1/-1;font-size:15px;}
+    .cost .key {margin:21px 0 4px;}
+    .metric {display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center;padding:11px 0 8px;}
+    .units, .split {display:flex;align-items:baseline;justify-content:space-between;gap:6px;}
+    .units span {font-weight:650;}
+    .scale {display:flex;overflow:hidden;height:17px;border-radius:4px;}
+    .scale .fir {width:var(--first);}
+    .scale .ref {flex:1;}
+    .split {margin-top:4px;font-size:14px;font-weight:600;}
+    .split span:first-child {color:var(--pine);}
+    .split span:last-child {color:var(--iris);}
+    .compare {overflow:auto;margin-top:10px;max-height:440px;}
+    .compare table {border-spacing:0;width:100%;font-size:13px;text-align:right;white-space:nowrap;}
+    .compare th,.compare td {padding:8px;border-bottom:1px solid var(--line-soft);}
+    .compare th:first-child {text-align:left;padding-left:0;position:sticky;left:0;background:white;font-weight:550;}
+    .compare thead th {position:sticky;top:0;background:var(--paper);z-index:1;color:var(--ink-soft);}
+    .compare thead th:first-child {z-index:2;}
+    .shares .scale {height:6px;margin:4px 0;}
+    .shares span {font-size:12px;}
+    @media (max-width:740px) {
+      .picker {gap:6px;}
+      .picker button {display:flex;flex-direction:column;padding:9px 2px;text-align:center;gap:2px;}
+      .picker small, .picker span {font-size:12px;}
+      .metric {grid-template-columns:1fr; gap:5px;}
+      .split {font-size:13px;}
+      .picker-label {font-size:13px;}
+      .compare th:first-child {max-width:120px;white-space:normal;}
+    }
+    @media (max-width:380px) {
+      .picker small {font-size:11px;}
+      .picker button {font-size:13px;}
+      .viz .key {gap:4px 9px;font-size:11px;}
+      .split {font-size:12px;}
+    }
+
+    .viz .note a {white-space:normal;}
+    .cost h3 {font:650 17px/1.45 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif; margin:19px 0 5px;}
+    .targets {margin-top:13px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+    .threshold {display:grid;grid-template-columns:150px minmax(0,1fr) 100px;align-items:center;gap:22px;padding:7px 0;}
+    .goal small {display:block;color:var(--muted);font-size:13px;}
+    .amount {text-align:right;}
+    .threshold .scale {height:13px;}
+    .threshold .split {font-size:13px;}
+    .cost .key {margin-top:13px;}
+    .cost .picker-label {margin:5px 0 11px;}
+    @media(max-width:740px){
+      .threshold {grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px 0;}
+      .threshold .measure {grid-column:1/-1;grid-row:2;}
+      .threshold .amount {grid-row:1;grid-column:2;font-size:14px;}
+      .goal small {display:inline-block;margin-left:7px;font-size:12px;}
+      .goal b {font-size:14px;}
+      .cost h3 {font-size:16px;}
+    }
+    @media(max-width:385px){.goal small {display:block;margin-left:0;}.threshold .split {font-size:12px;}}
   </style>
 </head>
 <body id="top">
@@ -92,49 +172,211 @@
       <div class="byline"><a href="index.html">Yuanshen Guan</a> &nbsp;·&nbsp; <time datetime="2026-12-16">December 16, 2026</time></div>
       <h1>Visual Coding Needs Its Own Language and Terminal</h1>
     </header>
-    <p class="intro">Suppose I ask a model to write code for a short video of someone catching an orange. The Blender script runs without a single error. The orange goes straight through the palm.</p>
-    <p>I have two questions. Can the model just write “catch”? And once the video renders, who checks whether the person actually caught the orange?</p>
-    <h2>Where does the cost go?</h2>
-    <p>I split the cost of generating or reconstructing a video with code into two parts. The <strong>first run</strong> takes us from a brief to the first complete render. <strong>Refinement</strong> includes both fixing errors, like the orange passing through a hand, and making creative choices about expression, lighting and timing.</p>
-    <p>My hunch is that refinement takes up a larger share of the budget as the requirements get more precise. How much of that goes to debugging is a separate question. Keeping the orange in the hand is one problem. Making the catch look natural is another.</p>
-    <h2>A language for saying “catch”</h2>
-    <p>I’d like visual coding to have its own “Python.” That could mean a domain-specific language or a Python library. Ideally, the model could write <code>person.catch(orange)</code> and let the underlying tools coordinate the hand motion, the path of the orange and the moment of contact.</p>
-    <p>That abstraction could help at both stages. Reusing a motion means less code to write on the first run and fewer chances to make a mistake. Later, if I want the catch to happen half a second later, changing one timing parameter could update both trajectories together.</p>
-    <figure class="framework" aria-labelledby="figure-title">
-      <figcaption id="figure-title">How could we lower the cost of visual coding?</figcaption>
-      <svg class="fork" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M500 5V21M180 42V28 Q180 21 188 21H812 Q820 21 820 28V42" fill="none" stroke="currentColor" stroke-width="1.6"/>
-        <path d="M175 36L180 43L185 36M815 36L820 43L825 36" fill="none" stroke="currentColor" stroke-width="1.6"/>
-      </svg>
-      <div class="flow">
-        <div class="branch">
-          <h3>Visual Programming Language</h3>
-          <dl>
-            <div><dt>Write less code</dt><dd>Describe the catch in one line.</dd></div>
-            <div class="intent"><dt>Make intent explicit</dt><dd>Define what counts as a catch.</dd></div>
-            <div><dt>Prevent errors</dt><dd>Keep both trajectories in sync.</dd></div>
-          </dl>
+    <p class="intro">Ask a model to make a video of someone catching an orange. The Blender script runs cleanly, but the orange passes straight through the palm. Now the model has to find the offending frames, change the motion, render again and watch the result.</p>
+    <p>To make the same video more cheaply, where should we start? How much time and money went into the first draft, and how much went into everything that followed?</p>
+    <h2>How much does the next draft cost?</h2>
+    <p>I split video generation and reconstruction with code into two stages. The <strong>first run</strong> takes us from the brief to the first complete draft. <strong>Refinement</strong> covers every later pass, including debugging problems like the orange passing through the hand and creative changes to motion or lighting.</p>
+    <p>I used two Fable 5.2 examples from NVIDIA’s SANA report. Newton’s cradle lets us vary the acceptance threshold. A facial close-up lets us track time across rounds. I use the first reported round as a proxy for the first run, even though it can already include several edits.</p>
+    <figure id="cost" class="viz cost" aria-labelledby="cost-title">
+      <figcaption id="cost-title"><span>Fig. 1</span>How much goes into the first draft and the revisions?</figcaption>
+      <div class="key"><span><i></i>First Run</span><span><i></i>Refinement</span></div>
+      <h3>Newton’s cradle · Raising the quality threshold</h3>
+      <div class="small">Stop at the first round that meets each hypothetical target. Scores are out of 10. Bars show the share of model cost.</div>
+      <div class="targets">
+        <div class="threshold">
+          <div class="goal"><b>Target ≥ 6</b><small>1 round · scored 6.25</small></div>
+          <div class="measure">
+            <div class="scale" style="--first:100.00000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+            <div class="split"><span>$25 · 100%</span><span>$0 · 0%</span></div>
+          </div>
+          <b class="amount">Total $25</b>
         </div>
-        <div class="bridge">
-          <i aria-hidden="true"></i>
-          <div><b>Testable constraint</b><small>The orange stays in the hand until release.</small></div>
-          <i aria-hidden="true"></i>
+        <div class="threshold">
+          <div class="goal"><b>Target ≥ 7</b><small>2 rounds · scored 7.75</small></div>
+          <div class="measure">
+            <div class="scale" style="--first:47.16981%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+            <div class="split"><span>$25 · 47.2%</span><span>$28 · 52.8%</span></div>
+          </div>
+          <b class="amount">Total $53</b>
         </div>
-        <div class="branch terminal">
-          <h3>Visual Terminal</h3>
-          <dl>
-            <div><dt>Inspection</dt><dd>Locate the frames where it slips.</dd></div>
-            <div><dt>Verification</dt><dd>Rerun the same check after a fix.</dd></div>
-            <div><dt>Termination</dt><dd>Suggest stopping when checks pass.</dd></div>
-          </dl>
+        <div class="threshold">
+          <div class="goal"><b>Target ≥ 8</b><small>3 rounds · scored 8.75</small></div>
+          <div class="measure">
+            <div class="scale" style="--first:30.12048%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+            <div class="split"><span>$25 · 30.1%</span><span>$58 · 69.9%</span></div>
+          </div>
+          <b class="amount">Total $83</b>
         </div>
       </div>
+      <h3>Tears of Steel · Time, rounds and cost for one close-up</h3>
+      <div class="picker-label">Select a stopping point to compare cumulative time, rounds and spending.</div>
+      <div class="picker" role="group" aria-label="Choose the final round">
+        <button type="button" aria-pressed="false" aria-controls="stage-1" data-stage="1">
+          <b>Round 1</b><span>Score 3.25</span><small>1.9 h · $35</small>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="stage-2" data-stage="2">
+          <b>Round 2</b><span>Score 6.75</span><small>4.2 h · $68</small>
+        </button>
+        <button type="button" aria-pressed="true" aria-controls="stage-3" data-stage="3">
+          <b>Round 3</b><span>Score 6.5</span><small>7.3 h · ≈$119</small>
+        </button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div id="stage-1" class="stage" role="group" aria-label="Round 1" hidden>
+          <div class="metric">
+            <div class="units"><b>Time</b><span>1.9 h</span></div>
+            <div class="measure">
+              <div class="scale" style="--first:100.00000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+              <div class="split"><span>1.9 h · 100%</span><span>0 h · 0%</span></div>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="units"><b>Rounds</b><span>1</span></div>
+            <div class="measure">
+              <div class="scale" style="--first:100.00000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+              <div class="split"><span>1 · 100%</span><span>0 · 0%</span></div>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="units"><b>API cost</b><span>$35</span></div>
+            <div class="measure">
+              <div class="scale" style="--first:100.00000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+              <div class="split"><span>$35 · 100%</span><span>$0 · 0%</span></div>
+            </div>
+          </div>
+        </div>
+        <div id="stage-2" class="stage" role="group" aria-label="Round 2" hidden>
+          <div class="metric">
+            <div class="units"><b>Time</b><span>4.2 h</span></div>
+            <div class="measure">
+              <div class="scale" style="--first:45.23810%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+              <div class="split"><span>1.9 h · 45.2%</span><span>2.3 h · 54.8%</span></div>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="units"><b>Rounds</b><span>2</span></div>
+            <div class="measure">
+              <div class="scale" style="--first:50.00000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+              <div class="split"><span>1 · 50%</span><span>1 · 50%</span></div>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="units"><b>API cost</b><span>$68</span></div>
+            <div class="measure">
+              <div class="scale" style="--first:51.47059%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+              <div class="split"><span>$35 · 51.5%</span><span>$33 · 48.5%</span></div>
+            </div>
+          </div>
+        </div>
+        <div id="stage-3" class="stage" role="group" aria-label="Round 3">
+          <div class="metric">
+            <div class="units"><b>Time</b><span>7.3 h</span></div>
+            <div class="measure">
+              <div class="scale" style="--first:26.02740%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+              <div class="split"><span>1.9 h · 26%</span><span>5.4 h · 74%</span></div>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="units"><b>Rounds</b><span>3</span></div>
+            <div class="measure">
+              <div class="scale" style="--first:33.33333%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+              <div class="split"><span>1 · 33.3%</span><span>2 · 66.7%</span></div>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="units"><b>API cost</b><span>≈$119</span></div>
+            <div class="measure">
+              <div class="scale" style="--first:29.41176%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div>
+              <div class="split"><span>$35 · 29.4%</span><span>≈$84 · 70.6%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note">From NVIDIA SANA’s <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/">Can LLMs Replace Video Diffusion Models?</a> Time for the close-up is the last reading in each round of the <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round">time-lapse</a> (near 9.33, 16.33 and 25.50 seconds). Model cost in the <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-scaling">round data</a> is a proxy for API spend. The final cost is estimated. The video counter differs slightly, so all dollar amounts use the table.</div>
+      <details>
+        <summary>Compare time, rounds and costs across 14 task categories</summary>
+        <div class="small">Time and costs cover each category. Rounds refer only to individual cases in the ratings table. A dash means no count is shown. Later cost is total minus first round. ≥ marks a lower bound. <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-cost">Source table ↗</a></div>
+        <div class="compare" tabindex="0" role="region" aria-label="Time and cost by task">
+          <table>
+          <thead><tr><th scope="col">Task</th><th scope="col">Case rounds</th><th scope="col">Time</th><th scope="col">First</th><th scope="col">Later</th><th scope="col">Total</th><th scope="col">Cost share · First / later</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Scene and camera reconstruction</th><td>—</td><td>1.9&nbsp;h</td><td>$28</td><td>$1</td><td>$29</td><td class="shares"><div class="scale" style="--first:96.5517%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>96.6% / 3.4%</span></td></tr>
+            <tr><th scope="row">Rigid-body dynamics</th><td>3</td><td>5.2&nbsp;h</td><td>$25</td><td>$58</td><td>$83</td><td class="shares"><div class="scale" style="--first:30.1205%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>30.1% / 69.9%</span></td></tr>
+            <tr><th scope="row">Human motion</th><td>2–7</td><td>11&nbsp;h</td><td>$74</td><td>$192</td><td>$266</td><td class="shares"><div class="scale" style="--first:27.8195%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>27.8% / 72.2%</span></td></tr>
+            <tr><th scope="row">Cloth simulation</th><td>1</td><td>1.7&nbsp;h</td><td>$21</td><td>$0</td><td>$21</td><td class="shares"><div class="scale" style="--first:100.0000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>100% / 0%</span></td></tr>
+            <tr><th scope="row">Fluid simulation</th><td>1–3</td><td>3.4&nbsp;h</td><td>$30</td><td>$28</td><td>$58</td><td class="shares"><div class="scale" style="--first:51.7241%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>51.7% / 48.3%</span></td></tr>
+            <tr><th scope="row">Facial reconstruction</th><td>3</td><td>6.4&nbsp;h</td><td>$29</td><td>≥$64</td><td>≥$93</td><td class="shares"><div class="scale" style="--first:31.1828%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>≤31.2% / ≥68.8%</span></td></tr>
+            <tr><th scope="row">Image painting</th><td>—</td><td>2.1&nbsp;h</td><td>$20</td><td>$0</td><td>$20</td><td class="shares"><div class="scale" style="--first:100.0000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>100% / 0%</span></td></tr>
+            <tr><th scope="row">Material and lighting reconstruction</th><td>—</td><td>2.4&nbsp;h</td><td>$35</td><td>$7</td><td>$42</td><td class="shares"><div class="scale" style="--first:83.3333%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>83.3% / 16.7%</span></td></tr>
+            <tr><th scope="row">Gaussian reconstruction</th><td>—</td><td>2.3&nbsp;h</td><td>$36</td><td>$0</td><td>$36</td><td class="shares"><div class="scale" style="--first:100.0000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>100% / 0%</span></td></tr>
+            <tr><th scope="row">Image-to-video</th><td>—</td><td>19&nbsp;h</td><td>$27</td><td>$645</td><td>$672</td><td class="shares"><div class="scale" style="--first:4.0179%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>4% / 96%</span></td></tr>
+            <tr><th scope="row">Text-to-video</th><td>—</td><td>4.9&nbsp;h</td><td>$23</td><td>$53</td><td>$76</td><td class="shares"><div class="scale" style="--first:30.2632%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>30.3% / 69.7%</span></td></tr>
+            <tr><th scope="row">Script-to-film</th><td>—</td><td>48&nbsp;h</td><td>$62</td><td>≥$791</td><td>≥$853</td><td class="shares"><div class="scale" style="--first:7.2685%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>≤7.3% / ≥92.7%</span></td></tr>
+            <tr><th scope="row">Game reconstruction</th><td>—</td><td>6.6&nbsp;h</td><td>$23</td><td>$207</td><td>$230</td><td class="shares"><div class="scale" style="--first:10.0000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>10% / 90%</span></td></tr>
+            <tr><th scope="row">Game generation</th><td>—</td><td>1.8&nbsp;h</td><td>$44</td><td>$0</td><td>$44</td><td class="shares"><div class="scale" style="--first:100.0000%" aria-hidden="true"><i class="fir"></i><i class="ref"></i></div><span>100% / 0%</span></td></tr>
+          </tbody></table>
+        </div>
+      </details>
     </figure>
-    <h2>A terminal that can point to the frame</h2>
-    <p>The word “catch” also tells us what to check. For example, the orange should stay in the hand until the person lets go. We’ve turned part of the creative intent into a constraint a program can test.</p>
-    <p>A conventional terminal can report errors when the script runs. I’d like a <strong>visual terminal</strong> to check the rendered scene as well. If the orange slips out, the error log should identify the frames and objects involved. A visual traceback should point back to the action and the code that defined it.</p>
-    <p>After a change, the terminal could rerun those checks automatically. Once all declared constraints pass, it could suggest ending this round of debugging. We’d still need to watch the clip to judge how natural the catch looks.</p>
-    <p class="question">Here’s what I’d like to measure. At the same final video quality, how many times can we avoid calling the model back, and how much inference and waiting time does that save?</p>
+    <script>
+      (() => {
+        const controls = document.querySelectorAll('#cost [data-stage]');
+        for (const choice of controls) {
+          choice.addEventListener('click', () => {
+            for (const button of controls) {
+              const selected = choice === button;
+              button.setAttribute('aria-pressed', String(selected));
+              document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+            }
+          });
+        }
+      })();
+    </script>
+    <p>For the same Newton’s cradle, raising the threshold from 6 to 8 takes refinement from zero to roughly 70% of the cost. The first draft still costs $25.</p>
+    <p>For the close-up, the first round fit facial landmarks. The next two worked on skin, lighting and eye detail, taking roughly <strong>74% of the time and 71% of the cost</strong>. Yet the last round alone took 3.1 more hours, and the mean score from two model judges slipped from 6.75 to 6.50. Knowing when to stop matters.</p>
+    <p>My hunch is that tighter requirements on motion and detail often mean more time spent refining. Testing that would take more comparisons of the same task under different acceptance criteria. Scene complexity alone tells us little about the cost of iteration.</p>
+    <h2>Where can a language and a terminal help?</h2>
+    <p>I’d like visual coding to have its own “Python” and its own terminal. What connects them is <strong>an intention we can test</strong>. Writing “catch” could both invoke a motion and tell the program what to check. Here’s how I imagine that could work.</p>
+    <figure id="trace" class="viz" aria-labelledby="trace-caption">
+      <figcaption id="trace-caption"><span>Fig. 2</span>From writing “catch” to checking the catch</figcaption>
+      <div class="rule"><b>Testable constraint</b><span>The orange stays in the hand from the catch until release.</span></div>
+      <ol class="trace">
+        <li class="phase"><span>First Run</span> <small>Build the draft</small></li>
+        <li class="step lang">
+          <span class="step-num" aria-hidden="true">1</span>
+          <span class="action">Describe the action</span>
+          <div class="tool"><b>Visual Programming Language</b><span>Write <code>person.catch(orange)</code>. The motion library coordinates both paths.</span></div>
+        </li>
+        <li class="step run">
+          <span class="step-num" aria-hidden="true">2</span>
+          <span class="action">Run and render</span>
+          <div class="tool"><b>Runtime and renderer</b><span>Produce the draft and keep the object positions and links back to the code.</span></div>
+        </li>
+        <li class="phase"><span>Refinement</span> <small>Refine the draft</small></li>
+        <li class="step term">
+          <span class="step-num" aria-hidden="true">3</span>
+          <span class="action">Inspect and trace</span>
+          <div class="tool"><b>Visual Terminal</b><span>Find the frame where the orange slips. Log the objects and time, then trace the failure to the <code>catch</code> call.</span></div>
+        </li>
+        <li class="step lang">
+          <span class="step-num" aria-hidden="true">4</span>
+          <span class="action">Edit the action</span>
+          <div class="tool"><b>Visual Programming Language</b><span>The model changes when the hand closes. The runtime updates both paths and renders the affected frames.</span></div>
+        </li>
+        <li class="step term">
+          <span class="step-num" aria-hidden="true">5</span>
+          <span class="action">Verify and stop</span>
+          <div class="tool"><b>Visual Terminal</b><span>Recheck the rendered frames and decide whether the model needs to intervene again.</span></div>
+        </li>
+      </ol>
+      <div class="route">
+        <span>Fail <b>↶ Back to step 4</b></span>
+        <span>Pass <b>→ Review how the catch looks</b></span>
+      </div>
+    </figure>
+    <p>A <strong>visual programming language</strong> could be a domain-specific language or a Python library. It could help at both stages. Reusing a motion means less code and fewer opportunities for mistakes in the first draft. To move the catch half a second later, the model could change one timing parameter.</p>
+    <p>A <strong>visual terminal</strong> could shorten the debugging loop. Alongside errors from the script, it would report errors in the action on screen. It could select frames, check the scene and verify a fix, calling the model back only when something needs to change. Even if every constraint passes, we still have to watch the catch to judge whether it looks natural.</p>
+    <p class="question">At the same final quality, how much time and API spend could we save on the first draft? How many times could we avoid calling the model back during debugging?</p>
     <footer>
       <a href="index.html#blog">&larr; Back to blog</a>
       <a href="#top">Back to top &uarr;</a>
