@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual Coding 需要什么样的 Diffusion Model？ — 关源伸</title>
+  <meta name="description" content="把渲染交给扩散模型后，画面还能像代码一样局部修改吗？围绕增量渲染、低频规划与高频生成、原生少步 DiT 三个方向展开讨论。">
+  <meta name="author" content="关源伸">
+  <meta name="theme-color" content="#174f46">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Visual Coding 需要什么样的 Diffusion Model？">
+  <meta property="og:description" content="围绕增量渲染、低频规划与高频生成、原生少步 DiT，讨论面向 Visual Coding 的扩散模型设计假设。">
+  <meta property="og:url" content="https://guanys-dar.github.io/visual-coding-diffusion_zh.html">
+  <meta property="og:image" content="https://guanys-dar.github.io/images/thumbnails/visual-coding-diffusion-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://guanys-dar.github.io/images/thumbnails/visual-coding-diffusion-cover.png">
+  <link rel="canonical" href="https://guanys-dar.github.io/visual-coding-diffusion_zh.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://guanys-dar.github.io/visual-coding-diffusion_zh.html">
+  <link rel="alternate" hreflang="en" href="https://guanys-dar.github.io/visual-coding-diffusion.html">
+  <link rel="alternate" hreflang="x-default" href="https://guanys-dar.github.io/visual-coding-diffusion.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="stylesheet.css?v=20261211-1">
+  <script src="analytics-config.js?v=20261208-1" defer></script>
+  <script src="site.js?v=20261209-4" defer></script>
+  <style>
+    .essay {max-width:1024px; margin:auto; padding:52px 28px 60px; --green:#166458; --violet:#6252a1;}
+    .essay :is(header,p,h2,h3,footer,figure,.table-wrap) {max-width:730px; margin-inline:auto;}
+    .byline, .essay footer {color:var(--muted); font-size:14px;}
+    .essay h1, .essay h2 {font-family:var(--serif); line-height:1.3; text-wrap:balance; letter-spacing:-.018em;}
+    .essay h1 {font-size:clamp(29px,4.3vw,41px); margin:14px 0 22px;}
+    .essay h2 {font-size:clamp(22px,3.2vw,27px); margin-block:40px 14px;}
+    .essay h3 {font-size:20px; line-height:1.4; letter-spacing:-.014em; color:var(--ink); margin-block:30px 10px;}
+    .essay p {margin-block:13px; font-size:17px; line-height:1.9; color:var(--ink-soft);}
+    .essay strong {color:var(--ink); font-weight:650;}
+    .essay p a {text-decoration:underline; text-decoration-color:#94afa6; text-underline-offset:4px;}
+    .essay p a:hover {color:var(--accent-hover);}
+
+    /* Equation comparison figure */
+    .eq-card {
+      margin:24px auto 26px;
+      padding:20px 24px;
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:12px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    .eq-box {
+      padding:14px 16px;
+      border-radius:9px;
+      background:#f4f8f6;
+      border:1px solid var(--line-soft);
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .eq-box--refine {
+      background:#f5f3fb;
+      border-color:#e2ddf2;
+    }
+    .eq-label {
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color:var(--green);
+    }
+    .eq-box--refine .eq-label {color:var(--violet);}
+    .eq-math {
+      font-family:Georgia, 'Times New Roman', serif;
+      font-size:21px;
+      line-height:1.3;
+      color:var(--ink);
+      letter-spacing:.01em;
+    }
+    .eq-math var {font-style:italic;}
+    .eq-math .arr {
+      display:inline-block;
+      margin:0 8px;
+      color:var(--muted);
+      font-style:normal;
+    }
+
+    /* Clean editorial tables */
+    .table-wrap {
+      margin:22px auto 26px;
+      overflow-x:auto;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:var(--surface);
+    }
+    .essay table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:15px;
+      line-height:1.65;
+      text-align:left;
+    }
+    .essay th {
+      background:#f3f7f4;
+      color:var(--ink);
+      font-weight:650;
+      padding:11px 15px;
+      border-bottom:1px solid var(--line);
+      white-space:nowrap;
+    }
+    .essay td {
+      padding:11px 15px;
+      color:var(--ink-soft);
+      border-top:1px solid var(--line-soft);
+      vertical-align:top;
+    }
+    .essay tbody tr:first-child td {border-top:none;}
+    .essay td:first-child {
+      color:var(--ink);
+      font-weight:600;
+      white-space:nowrap;
+    }
+
+    .essay footer {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:12px;
+      border-top:1px solid var(--line);
+      margin-top:42px;
+      padding-top:19px;
+    }
+    .footer-nav {
+      display:flex;
+      flex-wrap:wrap;
+      gap:18px;
+    }
+
+    @media (max-width:740px) {
+      .essay {padding:30px 20px 38px;}
+      .essay p {font-size:16px;}
+      .eq-card {grid-template-columns:1fr; padding:16px;}
+      .eq-math {font-size:19px;}
+      .essay table {font-size:14px;}
+      .essay th, .essay td {padding:9px 12px;}
+      .essay td:first-child {white-space:normal;}
+    }
+    @media print {
+      .site-header, .essay footer {display:none;}
+      .eq-card, .table-wrap {break-inside:avoid;}
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳至正文</a>
+  <div class="site-header">
+    <nav class="site-nav" aria-label="主导航">
+      <a class="wordmark" href="index_zh.html">YG<span> / 关源伸</span></a>
+      <div class="nav-links">
+        <a href="index_zh.html#blog">博客</a>
+        <a href="visual-coding-diffusion.html" lang="en" hreflang="en">English</a>
+      </div>
+    </nav>
+  </div>
+  <main id="main">
+    <article class="essay">
+      <header>
+        <div class="byline"><a href="index_zh.html">关源伸</a> &nbsp;·&nbsp; <time datetime="2026-12-17">2026 年 12 月 17 日</time></div>
+        <h1>Visual Coding 需要什么样的 Diffusion Model？</h1>
+      </header>
+
+      <p>想象一个镜头。女孩穿着红色风衣跑过积水。镜头跟得很好，鞋底踩进水里的那一刻，水花刚好溅到衣角。整段视频我已经很满意了，只想把风衣换成蓝色。</p>
+      <p>我改了一行代码，风衣变蓝了。四颗纽扣却变成了三颗，水花也换了个形状。</p>
+      <p>两段视频都很好看。可我只改了颜色，<strong>为什么还要再选一次水花？</strong></p>
+      <p>在<a href="visual-coding_zh.html">上一篇文章</a>里，我把视觉创作分成首稿（Drafting）和后续修改（Refinement）。假设 Visual Coding 已经能精确控制场景、镜头和动作，把最后一步渲染交给扩散模型之后，画面还能像代码一样容易修改吗？</p>
+
+      <h2 id="incremental">首稿里的随机细节，怎样成为下一轮的约束？</h2>
+      <p>写第一版代码时，我没有指定风衣上有几颗纽扣，也没规定每一滴水往哪儿飞。这些细节很难逐一描述，正适合交给扩散模型生成。这里我以 Diffusion Transformer（DiT）为例。可一旦我选中了这一版，下一轮修改就有了一个代码里找不到的条件。我要的是刚才那个镜头。</p>
+      <p>把场景记作 <em>S</em>，选中的视频记作 <em>V</em>，代码引起的场景变化记作 &Delta;<em>S</em>。首稿和后续修改就有了不同的输入。</p>
+
+      <figure class="eq-card" aria-label="首稿与增量修改的输入对比">
+        <div class="eq-box">
+          <span class="eq-label">首稿 · Drafting</span>
+          <div class="eq-math"><var>S</var><span class="arr">&longrightarrow;</span><var>V</var></div>
+        </div>
+        <div class="eq-box eq-box--refine">
+          <span class="eq-label">增量修改 · Refinement</span>
+          <div class="eq-math">(<var>S</var>, <var>V</var>, &Delta;<var>S</var>)<span class="arr">&longrightarrow;</span><var>V</var>&prime;</div>
+        </div>
+      </figure>
+
+      <p>只给修改后的场景，模型能画出许多合理的蓝风衣。再给它上一版视频，才说得清我要保留哪一件。风衣变蓝，水里的倒影也该变蓝，水花飞过的轨迹却应当保留。靠一个圈住风衣的二维蒙版，很难表达这层关系。</p>
+      <p><a href="https://arxiv.org/abs/2612.21694" target="_blank" rel="noopener">UE-Edit</a> 已经用 Unreal Engine 构造了只修改指定属性的视频对。<a href="https://arxiv.org/abs/2612.10888" target="_blank" rel="noopener">ProxyEditor</a> 用代码描述局部的三维结构变化，<a href="https://arxiv.org/abs/2601.16296" target="_blank" rel="noopener">Memory-V2V</a> 则从历史结果里检索与当前修改有关的内容。</p>
+      <p>我会用 Blender 或 Unreal Engine 生成训练样本。复用同一场景中不受影响的资产和模拟结果，每次只改一个变量，例如机位、材质、光照、人物动作或踩水时刻。每组样本都保留修改前后的场景和视频，让模型学会哪些变化应该随这次修改一起发生。</p>
+      <p>我会用同一段场景代码生成两版视频，让水花的形状各不相同。然后给它们完全相同的改色指令。<strong>两件风衣都应该变蓝，两版水花却应该各自保留原样。</strong></p>
+
+      <h2 id="cadence">每秒输出 60 帧，需要每秒规划 60 次吗？</h2>
+      <p>我希望 DiT 还能帮 Visual Coding 少做几次规划。比如女孩跑过积水，程序决定她往哪儿跑、哪只脚在什么时候触水。两次规划之间，衣角怎么摆、雨水怎么沿着布料往下滑，可以交给渲染器。</p>
+      <p>假设规划器以 <strong>5 Hz</strong> 更新，每 200 毫秒给出一段运动计划。渲染器以 <strong>60 fps</strong> 输出，一段计划覆盖 12 帧。如果鞋底在第 100 毫秒触水，水花就该从第 7 帧开始出现。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>规划器与场景程序</th>
+              <th>渲染器</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0 毫秒</td>
+              <td>给出未来 200 毫秒的轨迹和触水时刻</td>
+              <td>开始输出这一步的画面</td>
+            </tr>
+            <tr>
+              <td>100 毫秒</td>
+              <td>场景程序触发接触事件</td>
+              <td>鞋底触水，水花开始溅起</td>
+            </tr>
+            <tr>
+              <td>200 毫秒</td>
+              <td>下一段计划生效</td>
+              <td>接着上一段的运动继续生成</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>前后两帧已知时，可以插帧。</strong>做离线视频时，我可以提前给出鞋底落下前和抬起后的姿态，让 DiT 补全中间的动作。单看首尾很难推断鞋底何时碰到水面，所以我还会给出触水的时间戳。</p>
+      <p><strong>下一帧还没确定时，可以短时外推。</strong>实时交互时，用户下一秒会不会让女孩停下，渲染器无从得知。它可以根据已有画面和当前计划往前生成一小段。新指令到来时，接着最后一帧已显示的画面调整动作。女孩突然停住，衣角还应该顺着惯性往前摆。</p>
+      <p>我会用同一段视频训练这两种能力。随机改变相邻规划点的间隔，有时给出前后两个关键帧，有时遮住未来，只保留历史画面和当时已知的计划。我想测的是，<strong>两次规划最多能隔多久，画面仍然连贯，动作也能准时发生？</strong></p>
+
+      <h3>谁来打断正在生成的画面？</h3>
+      <p>规划器和渲染器可以异步工作，采用全双工通信。规划器随时下发轨迹和事件，渲染端持续回报已显示到哪一帧、哪些帧还能替换。Visual Terminal 可以在关键事件附近抽查，例如检查鞋底触水时水花是否出现。</p>
+      <p>即使稳定输出 60 fps，如果系统只在下一轮规划时响应「停下」，用户也可能先等近 200 毫秒。我会让匀速跟拍沿用已有计划，急停和转向则随时打断。5 Hz 是个实验起点，最终要看每秒需要几次规划，以及用户发出指令后多久能看到变化。</p>
+      <p>少做规划也未必能少画白模。如果 DiT 逐帧依赖白模，程序仍要每秒画 60 张。让它直接从稀疏的关键帧、轨迹和事件中补全运动，才有机会省下这部分开销。</p>
+
+      <h2 id="few-step">少做几次规划，每次渲染也要少算几步</h2>
+      <p>规划器每 200 毫秒才更新一次，渲染器却得持续交付画面。作为一个要被反复调用的工具，DiT 每次要算多少步，直接影响它能否跟上播放速度。</p>
+      <p>以每次生成 4 帧为例，要保持 60 fps，平均每 66.7 毫秒就得交付一段。假设单路串行推理，每段做 4 次前向计算，即使忽略解码开销，每次也只有约 16.7 毫秒。</p>
+      <p>我尤其看好<strong>从头训练少步生成模型</strong>的路线。<a href="https://arxiv.org/abs/2512.02012" target="_blank" rel="noopener">iMF</a> 在图像上实现了从头训练的单步生成，<a href="https://arxiv.org/abs/2603.27086" target="_blank" rel="noopener">EFlow</a> 也在视频上探索了少步训练。我想把每段的前向计算次数固定在 1、2 或 4 次，再扩大训练数据和算力。动作能否更准，修改能否更稳定？在相同的误差容限下，模型能否多往前推几帧，让规划器晚一点再介入？</p>
+
+      <h3>外部信息越充分，DiT 可以做得越小吗？</h3>
+      <p>机位右移 5 厘米，能沿用上一版的大部分画面。镜头绕到女孩身后，就要画出此前从未出现过的风衣背面。同样只改一行代码，留给模型推断的内容相差很大。</p>
+      <p>我的猜想是，外部信息越充分，扩大模型带来的收益就越小。可以固定训练数据、分辨率和采样预算，给同系列的 5B 和 14B 两个模型逐步增加条件。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>给渲染器的条件</th>
+              <th>想知道什么</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>修改后的场景</td>
+              <td>仅靠新场景，能多准确地执行修改？</td>
+            </tr>
+            <tr>
+              <td>再给上一版视频</td>
+              <td>历史画面能帮它保留多少原有细节？</td>
+            </tr>
+            <tr>
+              <td>再给改动的对象、属性和时间段</td>
+              <td>明确指出改了哪里，能否减少误改？</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>按新画面中首次露出的表面占比分组。两种模型都能完成修改时，如果可复用的内容越多，两者的画质差距越小，才支持这个猜想。两者一起变好，差距却没缩小，只能说明外部信息有用。</p>
+
+      <h3>保住了水花，省下了计算吗？</h3>
+      <p>我会连续改颜色、换机位、调整落脚时间，再撤销最后一步。逐轮检查修改是否到位、已经确认的细节是否保留。即使水花一模一样，模型也可能把整段视频重算了一遍。要比较总耗时，还得把规划、渲染、缓存读写、作废的帧和重试都算进去。</p>
+      <p>当我已经满意画面中的 99%，只想改剩下的 1% 时，我关心两个问题。<strong>上一版的水花还在吗？这一次，我又花了多少时间重新生成它？</strong></p>
+
+      <footer>
+        <div class="footer-nav">
+          <a href="index_zh.html#blog">&larr; 返回博客</a>
+          <a href="visual-coding_zh.html">上一篇：Visual Coding 需要自己的语言和终端</a>
+        </div>
+        <a href="#top">回到顶部 &uarr;</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
