@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Kind of Diffusion Model Does Visual Coding Need? — Yuanshen Guan</title>
+  <meta name="description" content="Once diffusion renders the final pixels, can visuals stay as editable as code? Three hypotheses: incremental rendering, low-frequency planning with high-frequency generation, and native few-step DiTs.">
+  <meta name="author" content="Yuanshen Guan">
+  <meta name="theme-color" content="#174f46">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What Kind of Diffusion Model Does Visual Coding Need?">
+  <meta property="og:description" content="Three research hypotheses for diffusion renderers in Visual Coding: incremental refinement, low-frequency planning with high-frequency generation, and native few-step DiTs.">
+  <meta property="og:url" content="https://guanys-dar.github.io/visual-coding-diffusion.html">
+  <meta property="og:image" content="https://guanys-dar.github.io/images/thumbnails/visual-coding-diffusion-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://guanys-dar.github.io/images/thumbnails/visual-coding-diffusion-cover.png">
+  <link rel="canonical" href="https://guanys-dar.github.io/visual-coding-diffusion.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://guanys-dar.github.io/visual-coding-diffusion_zh.html">
+  <link rel="alternate" hreflang="en" href="https://guanys-dar.github.io/visual-coding-diffusion.html">
+  <link rel="alternate" hreflang="x-default" href="https://guanys-dar.github.io/visual-coding-diffusion.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="stylesheet.css?v=20261211-1">
+  <script src="analytics-config.js?v=20261208-1" defer></script>
+  <script src="site.js?v=20261209-4" defer></script>
+  <style>
+    .essay {max-width:1024px; margin:auto; padding:52px 28px 60px; --green:#166458; --violet:#6252a1;}
+    .essay :is(header,p,h2,h3,footer,figure,.table-wrap) {max-width:730px; margin-inline:auto;}
+    .byline, .essay footer {color:var(--muted); font-size:14px;}
+    .essay h1, .essay h2 {font-family:var(--serif); line-height:1.3; text-wrap:balance; letter-spacing:-.018em;}
+    .essay h1 {font-size:clamp(30px,4.2vw,44px); margin:14px 0 22px;}
+    .essay h2 {font-size:clamp(23px,3.3vw,28px); margin-block:40px 14px;}
+    .essay h3 {font-size:20px; line-height:1.4; letter-spacing:-.014em; color:var(--ink); margin-block:30px 10px;}
+    .essay p {margin-block:13px; font-size:18px; line-height:1.78; color:var(--ink-soft);}
+    .essay strong {color:var(--ink); font-weight:650;}
+    .essay p a {text-decoration:underline; text-decoration-color:#94afa6; text-underline-offset:4px;}
+    .essay p a:hover {color:var(--accent-hover);}
+
+    /* Equation comparison figure */
+    .eq-card {
+      margin:24px auto 26px;
+      padding:20px 24px;
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:12px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    .eq-box {
+      padding:14px 16px;
+      border-radius:9px;
+      background:#f4f8f6;
+      border:1px solid var(--line-soft);
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .eq-box--refine {
+      background:#f5f3fb;
+      border-color:#e2ddf2;
+    }
+    .eq-label {
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color:var(--green);
+    }
+    .eq-box--refine .eq-label {color:var(--violet);}
+    .eq-math {
+      font-family:Georgia, 'Times New Roman', serif;
+      font-size:21px;
+      line-height:1.3;
+      color:var(--ink);
+      letter-spacing:.01em;
+    }
+    .eq-math var {font-style:italic;}
+    .eq-math .arr {
+      display:inline-block;
+      margin:0 8px;
+      color:var(--muted);
+      font-style:normal;
+    }
+
+    /* Clean editorial tables */
+    .table-wrap {
+      margin:22px auto 26px;
+      overflow-x:auto;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:var(--surface);
+    }
+    .essay table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:15px;
+      line-height:1.62;
+      text-align:left;
+    }
+    .essay th {
+      background:#f3f7f4;
+      color:var(--ink);
+      font-weight:650;
+      padding:11px 15px;
+      border-bottom:1px solid var(--line);
+      white-space:nowrap;
+    }
+    .essay td {
+      padding:11px 15px;
+      color:var(--ink-soft);
+      border-top:1px solid var(--line-soft);
+      vertical-align:top;
+    }
+    .essay tbody tr:first-child td {border-top:none;}
+    .essay td:first-child {
+      color:var(--ink);
+      font-weight:600;
+      white-space:nowrap;
+    }
+
+    .essay footer {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:12px;
+      border-top:1px solid var(--line);
+      margin-top:42px;
+      padding-top:19px;
+    }
+    .footer-nav {
+      display:flex;
+      flex-wrap:wrap;
+      gap:18px;
+    }
+
+    @media (max-width:740px) {
+      .essay {padding:30px 20px 38px;}
+      .essay p {font-size:16px;}
+      .eq-card {grid-template-columns:1fr; padding:16px;}
+      .eq-math {font-size:19px;}
+      .essay table {font-size:14px;}
+      .essay th, .essay td {padding:9px 12px;}
+      .essay td:first-child {white-space:normal;}
+    }
+    @media print {
+      .site-header, .essay footer {display:none;}
+      .eq-card, .table-wrap {break-inside:avoid;}
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="wordmark" href="index.html">YG<span> / Yuanshen Guan</span></a>
+      <div class="nav-links">
+        <a href="index.html#blog">Blog</a>
+        <a href="visual-coding-diffusion_zh.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+      </div>
+    </nav>
+  </div>
+  <main id="main">
+    <article class="essay">
+      <header>
+        <div class="byline"><a href="index.html">Yuanshen Guan</a> &nbsp;·&nbsp; <time datetime="2026-12-17">December 17, 2026</time></div>
+        <h1>What Kind of Diffusion Model Does Visual Coding Need?</h1>
+      </header>
+
+      <p>Picture a shot. A girl in a red trench coat runs through a puddle. The camera tracks her cleanly, and the instant her sole hits the water, a splash catches the hem of her coat. I am already happy with the clip—I only want to change the coat to blue.</p>
+      <p>I change one line of code, and the coat turns blue. Yet four buttons turn into three, and the splash takes a different shape.</p>
+      <p>Both takes look good. Still, I only changed the color—<strong>why do I have to pick the splash all over again?</strong></p>
+      <p>In my <a href="visual-coding.html">previous note</a>, I split visual creation into Drafting and Refinement. Even if Visual Coding already controls the scene, camera, and motion accurately, handing final rendering to a diffusion model raises a practical question: can the image remain as easy to edit as the code?</p>
+
+      <h2 id="incremental">How Do Stochastic Details from the First Draft Become Constraints for the Next?</h2>
+      <p>When I wrote the first version of the code, I did not specify how many buttons belonged on the coat or where every droplet should fly. Details like these are tedious to script by hand and naturally belong to a diffusion renderer—taking a Diffusion Transformer (DiT) as a concrete example. Once I approve that take, however, the next edit acquires a condition that does not exist in the code: I want <em>that</em> specific shot.</p>
+      <p>Write the scene as <em>S</em>, the chosen video as <em>V</em>, and the scene change induced by the code edit as &Delta;<em>S</em>. Drafting and refinement take different inputs.</p>
+
+      <figure class="eq-card" aria-label="Input formulation for drafting versus incremental refinement">
+        <div class="eq-box">
+          <span class="eq-label">Drafting</span>
+          <div class="eq-math"><var>S</var><span class="arr">&longrightarrow;</span><var>V</var></div>
+        </div>
+        <div class="eq-box eq-box--refine">
+          <span class="eq-label">Incremental Refinement</span>
+          <div class="eq-math">(<var>S</var>, <var>V</var>, &Delta;<var>S</var>)<span class="arr">&longrightarrow;</span><var>V</var>&prime;</div>
+        </div>
+      </figure>
+
+      <p>Given only the updated scene, a model can synthesize plenty of plausible blue coats. Only by also seeing the previous take does it know which coat to preserve. When the coat turns blue, its reflection in the puddle should turn blue too, while the trajectory of the splash should stay intact. A 2D mask drawn around the coat can barely express that relationship.</p>
+      <p><a href="https://arxiv.org/abs/2612.21694" target="_blank" rel="noopener">UE-Edit</a> already uses Unreal Engine to build video pairs where only one chosen attribute changes. <a href="https://arxiv.org/abs/2612.10888" target="_blank" rel="noopener">ProxyEditor</a> describes local 3D structural edits in code, and <a href="https://arxiv.org/abs/2601.16296" target="_blank" rel="noopener">Memory-V2V</a> retrieves relevant context from prior generations during editing.</p>
+      <p>I would construct training pairs in Blender or Unreal Engine by reusing all untouched assets and physics simulations within the same scene, varying a single factor at a time—camera pose, material, lighting, character motion, or the exact footstep timing. Keeping both before-and-after scenes and videos teaches the model which secondary effects should follow the edit.</p>
+      <p>As a concrete test, I would render two takes from the same scene code with different splash shapes, then apply the exact same recolor command to both. <strong>Both coats should turn blue, while each take keeps its own splash.</strong></p>
+
+      <h2 id="cadence">Does 60 fps Output Require Planning 60 Times per Second?</h2>
+      <p>Ideally, the DiT should also reduce how often Visual Coding has to plan. As the girl runs across the puddle, the program decides where she goes and when each foot hits the water. Between planning ticks, how the hem flutters or how rain streaks down the fabric can be left to the renderer.</p>
+      <p>As a working hypothesis, suppose the planner updates at <strong>5 Hz</strong>—issuing a motion plan every 200 ms—while the renderer outputs at <strong>60 fps</strong>, so each plan spans 12 frames. If her sole touches the water at 100 ms, the splash should begin on frame 7.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Planner &amp; Scene Program</th>
+              <th>Renderer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0 ms</td>
+              <td>Issues the next 200 ms trajectory and contact timestamp</td>
+              <td>Begins generating frames for this segment</td>
+            </tr>
+            <tr>
+              <td>100 ms</td>
+              <td>Scene program triggers the puddle-contact event</td>
+              <td>Sole hits the water; splash begins to rise</td>
+            </tr>
+            <tr>
+              <td>200 ms</td>
+              <td>Next motion plan takes effect</td>
+              <td>Continues motion smoothly from the previous segment</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>When both boundary frames are known, interpolate.</strong> In offline video, I can supply the poses right before the foot lands and after it lifts, letting the DiT fill in the motion between them. Since endpoints alone rarely pin down the exact impact moment, I also pass the contact timestamp.</p>
+      <p><strong>When the next frame is not yet fixed, extrapolate briefly.</strong> In live interaction, the renderer cannot know whether the user will make the girl stop a moment later. It can roll forward a short segment from the observed history and current plan; once a new command arrives, it adapts cleanly from the last displayed frame so her coat still swings forward with inertia when she brakes suddenly.</p>
+      <p>Both regimes can be trained on the same video stream by randomly varying the spacing between planning points—sometimes revealing both surrounding keyframes, and sometimes masking the future so only past frames and the current plan remain visible. The open question is empirical: <strong>how far apart can two planning ticks get while keeping motion smooth and events on time?</strong></p>
+
+      <h3>Who Interrupts Frames Already Being Generated?</h3>
+      <p>The planner and renderer can run asynchronously over a full-duplex link. The planner pushes trajectories and events whenever needed, while the renderer reports which frames are already displayed and which buffered frames can still be replaced. A Visual Terminal can spot-check around key events—for instance, verifying that the splash actually appears at contact.</p>
+      <p>Even at a steady 60 fps, waiting until the next planning tick to honor a “stop” command could add nearly 200 ms of latency. Smooth tracking shots can ride the active plan, whereas sudden stops and turns should interrupt immediately. 5 Hz is only an experimental starting point; what matters in the end is how many plans per second are needed and how quickly a user sees the response.</p>
+      <p>Planning less often does not automatically mean rendering fewer untextured proxies. If the DiT still expects frame-by-frame clay renders, the program must still draw 60 frames per second. Only when the model synthesizes motion directly from sparse keyframes, trajectories, and events can that overhead actually drop.</p>
+
+      <h2 id="few-step">Fewer Plans Also Call for Fewer Steps per Render</h2>
+      <p>Even if the planner updates every 200 ms, the renderer must keep delivering frames continuously. As a tool invoked repeatedly in the loop, how many forward steps a DiT needs directly determines whether it can keep pace with playback.</p>
+      <p>Take 4-frame chunks at 60 fps as an example: on average, a chunk is due every 66.7 ms. Under serial single-stream inference with 4 forward steps per chunk—even ignoring VAE decoding—each step gets only about 16.7 ms.</p>
+      <p>I am particularly interested in <strong>training few-step generative models from scratch</strong>. <a href="https://arxiv.org/abs/2512.02012" target="_blank" rel="noopener">iMF</a> demonstrated single-step training from scratch for images, and <a href="https://arxiv.org/abs/2603.27086" target="_blank" rel="noopener">EFlow</a> explored native few-step training for video. If we fix the step count per chunk to 1, 2, or 4 and scale data and compute, do motions become sharper and edits more faithful? Under the same error tolerance, can the model extrapolate a few frames farther so the planner intervenes less often?</p>
+
+      <h3>With Richer External Conditioning, Can the DiT Be Smaller?</h3>
+      <p>Shifting the camera 5 cm to the right reuses most of the previous frame. Orbiting behind the girl forces the model to hallucinate the back of her coat for the first time. Both edits change a single line of code, yet they leave very different amounts of work for the renderer.</p>
+      <p>My hypothesis is that as external conditioning grows richer, the marginal gain from scaling model parameters shrinks. Holding training data, resolution, and sampling budget fixed, we can progressively add conditions to a 5B and a 14B model from the same family.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Condition Given to the Renderer</th>
+              <th>What We Want to Measure</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Updated scene</td>
+              <td>How accurately can the edit execute from the new scene alone?</td>
+            </tr>
+            <tr>
+              <td>Plus the previous video take</td>
+              <td>How much original detail does visual history preserve?</td>
+            </tr>
+            <tr>
+              <td>Plus edited object, attribute, and time span</td>
+              <td>Does explicitly scoping the change reduce unintended drift?</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Group test cases by the share of newly exposed surface area in the updated shot. When both models succeed at the edit, the hypothesis holds only if higher visual reuse narrows the quality gap between 5B and 14B. If both improve in tandem without closing the gap, it only shows that extra conditioning helps.</p>
+
+      <h3>If the Splash Survives, Did We Actually Save Compute?</h3>
+      <p>To evaluate end-to-end efficiency, I would chain a color edit, a camera move, a footstep timing adjustment, and an undo—checking after each round whether the edit landed and previously approved details stayed put. Even when the splash looks identical, the model may still have recomputed the entire clip from scratch. Measuring true latency means accounting for planning, rendering, cache I/O, discarded frames, and retries together.</p>
+      <p>When I am already happy with 99% of the shot and only want to change the remaining 1%, I care about two questions. <strong>Is the splash from the previous take still there? And how long did it take to regenerate it?</strong></p>
+
+      <footer>
+        <div class="footer-nav">
+          <a href="index.html#blog">&larr; Back to blog</a>
+          <a href="visual-coding.html">Previous: Visual Coding Needs Its Own Language and Terminal</a>
+        </div>
+        <a href="#top">Back to top &uarr;</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
