@@ -30,6 +30,20 @@
     .essay h1 {font-size:clamp(32px,4.2vw,46px);margin:14px 0 22px;}
     :lang(zh-CN) .essay h1 {font-size:clamp(29px,4.3vw,41px);}
     .essay h2 {font-size:clamp(24px,3.4vw,29px);margin-block:36px 14px;}
+    .essay :is(h3,blockquote,.table-wrap,.update-list) {max-width:730px;margin-inline:auto;}
+    .essay code {font-family:var(--mono);font-size:.88em;background:#eef3f0;color:var(--ink);padding:1px 5px;border-radius:4px;}
+    .update-divider {max-width:730px;margin:46px auto 0;border:0;border-top:1px solid var(--line);}
+    .update-meta {max-width:730px;margin:10px auto 0;font-size:13.5px;color:var(--muted);}
+    .essay h3.subhead {font-size:20px;line-height:1.4;letter-spacing:-.014em;color:var(--ink);margin-block:30px 10px;}
+    .table-wrap {margin:18px auto 24px;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
+    .essay table {width:100%;border-collapse:collapse;font-size:15px;line-height:1.65;text-align:left;}
+    .essay th {background:#f3f7f4;color:var(--ink);font-weight:650;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;}
+    .essay td {padding:10px 14px;color:var(--ink-soft);border-top:1px solid var(--line-soft);vertical-align:top;}
+    .essay tbody tr:first-child td {border-top:none;}
+    .essay td:first-child {color:var(--ink);font-weight:600;white-space:nowrap;}
+    .essay td.num, .essay th.num {text-align:right;font-variant-numeric:tabular-nums;}
+    .essay blockquote {margin:20px auto 22px;padding:14px 18px;border-left:3px solid var(--green);background:#f3f7f5;border-radius:0 8px 8px 0;color:var(--ink);font-size:17px;line-height:1.8;font-weight:600;}
+    .footer-nav {display:flex;flex-wrap:wrap;gap:18px;}
     .essay p {margin-block:13px;font-size:18px;line-height:1.78;color:var(--ink-soft);}
     :lang(zh-CN) .essay p {font-size:17px;line-height:1.9;}
     .essay strong {color:var(--ink);font-weight:650;}
@@ -235,8 +249,94 @@
       </ul>
     </section>
     <p>怎样判断 Visual Terminal 是否有效？在同等画面质量下，看模型少介入了几轮，调试省了多少时间和 API 费用。</p>
+
+    <hr class="update-divider">
+    <h2 id="update-2026-12-17">实验更新：语言和终端原型跑完几轮之后</h2>
+    <p class="update-meta">补充于 <time datetime="2026-12-17">2026 年 12 月 17 日</time></p>
+    <p>如果拿“能不能真正提高画面质量、省下成本”来衡量，我们做的语言原型（<code>vlang</code>）和终端原型（<code>vterm</code>）目前还没有拿到站得住脚的收益。不过这几轮实验没白跑，至少把问题本身看清楚了。</p>
+
+    <h3 class="subhead">目前走到哪一步</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>方向</th>
+            <th>工程进度</th>
+            <th>实际效果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>成本分析</td>
+            <td>完成多轮真实 Agent 运行记录分析</td>
+            <td>结论明确</td>
+          </tr>
+          <tr>
+            <td>语言原型（<code>vlang</code>）</td>
+            <td>实现基础语法原型</td>
+            <td><strong>还没证明能提高首稿质量或降成本</strong></td>
+          </tr>
+          <tr>
+            <td>终端原型（<code>vterm</code>）</td>
+            <td>支持检查、定位、回归和有限修复</td>
+            <td><strong>受控任务有收益，开放任务没有稳定收益</strong></td>
+          </tr>
+          <tr>
+            <td>扩散渲染（DiT）</td>
+            <td>整理出<a href="visual-coding-diffusion_zh.html">初步研究思路</a></td>
+            <td>还没开始实验</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>最新一轮实验里，4 次把工具开放给 Agent，Agent 一次都没主动调用。这说明不只是算法问题，工具的形态和接入方式本身也不够顺手。</p>
+
+    <h3 class="subhead">几轮实验留下的五个判断</h3>
+    <p><strong>1. 首稿之后，修改开销确实占了大头。</strong>两批真实 Agent 实验中，首稿完成后的开销占比非常接近：</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>指标（首稿后占比）</th>
+            <th class="num">第一批</th>
+            <th class="num">第二批</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>LLM 调用次数</td>
+            <td class="num">73.6%</td>
+            <td class="num">74.7%</td>
+          </tr>
+          <tr>
+            <td>耗时</td>
+            <td class="num">54.7%</td>
+            <td class="num">48.4%</td>
+          </tr>
+          <tr>
+            <td>API 费用</td>
+            <td class="num">41.0%</td>
+            <td class="num">43.5%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>把首稿写好和把后续修改做轻，两件事一样重要。</p>
+    <p><strong>2. 语言层真正要回答的是分工粒度。</strong>哪些该让 LLM 决定，哪些该交给程序精确算出来，哪些该留给生成模型补全？这是 <code>vlang</code> 最核心的问题。</p>
+    <p><strong>3. 画面算不算错，取决于导演想拍什么。</strong>同一个遮挡，有时是穿帮，有时是刻意安排的镜头。<strong>创作意图得同时用于生成和检查</strong>，这也是把 <code>vlang</code> 和 <code>vterm</code> 连在一起的关键。</p>
+    <p><strong>4. 改得准和守得住一样重要。</strong>把出画的人物拉回镜头，可能顺手破坏了景别。调一下动作，可能把原本对上的接触关系改歪。Visual Coding 天然需要精准的局部修改能力，同时保住其他画面不被误改。这一点也延伸到了扩散渲染器上。</p>
+    <p><strong>5. 扩散模型有机会替 LLM 分担高频规划。</strong>让 LLM 只负责低频、高层的离散决策，把高频、连续的视觉生成交给 DiT。顺着这个方向，可以探索异步规划与渲染，以及带程序条件的局部编辑。目前这仍是一个待验证的假设，展开讨论见<a href="visual-coding-diffusion_zh.html">下一篇随笔</a>。</p>
+
+    <h3 class="subhead">现在怎么看这个项目</h3>
+    <p>到目前为止，最有价值的产出不是写出来的代码，而是把 Visual Coding 的问题重新想明白了，也拿到了真实实验数据。已经写好的 <code>vlang</code> 和 <code>vterm</code>，我不会当成非维护不可的既定方案，需要的话随时可以推倒重来。</p>
+    <p>如果整个方向只留一个核心问题，我会留这一句：</p>
+    <blockquote>在 Visual Coding 里，LLM、确定性程序和生成模型各自该管到哪一层，才能把画面质量和效率都做到最好？</blockquote>
+    <p><code>vlang</code>、<code>vterm</code> 和扩散渲染器，都只是这个问题下面的候选方案。现在手里有了一些值得继续挖的线索，但离证明方案真的有效，还有明显距离。</p>
     <footer>
-      <a href="index_zh.html#blog">&larr; 返回博客</a>
+      <div class="footer-nav">
+        <a href="index_zh.html#blog">&larr; 返回博客</a>
+        <a href="visual-coding-diffusion_zh.html">下一篇：Visual Coding 需要什么样的 Diffusion Model？ &rarr;</a>
+      </div>
       <a href="#top">回到顶部 &uarr;</a>
     </footer>
   </article>
