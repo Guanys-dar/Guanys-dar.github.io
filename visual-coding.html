@@ -30,6 +30,20 @@
     .essay h1 {font-size:clamp(32px,4.2vw,46px);margin:14px 0 22px;}
     :lang(zh-CN) .essay h1 {font-size:clamp(29px,4.3vw,41px);}
     .essay h2 {font-size:clamp(24px,3.4vw,29px);margin-block:36px 14px;}
+    .essay :is(h3,blockquote,.table-wrap,.update-list) {max-width:730px;margin-inline:auto;}
+    .essay code {font-family:var(--mono);font-size:.88em;background:#eef3f0;color:var(--ink);padding:1px 5px;border-radius:4px;}
+    .update-divider {max-width:730px;margin:46px auto 0;border:0;border-top:1px solid var(--line);}
+    .update-meta {max-width:730px;margin:10px auto 0;font-size:13.5px;color:var(--muted);}
+    .essay h3.subhead {font-size:20px;line-height:1.4;letter-spacing:-.014em;color:var(--ink);margin-block:30px 10px;}
+    .table-wrap {margin:18px auto 24px;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
+    .essay table {width:100%;border-collapse:collapse;font-size:15px;line-height:1.62;text-align:left;}
+    .essay th {background:#f3f7f4;color:var(--ink);font-weight:650;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;}
+    .essay td {padding:10px 14px;color:var(--ink-soft);border-top:1px solid var(--line-soft);vertical-align:top;}
+    .essay tbody tr:first-child td {border-top:none;}
+    .essay td:first-child {color:var(--ink);font-weight:600;white-space:nowrap;}
+    .essay td.num, .essay th.num {text-align:right;font-variant-numeric:tabular-nums;}
+    .essay blockquote {margin:20px auto 22px;padding:14px 18px;border-left:3px solid var(--green);background:#f3f7f5;border-radius:0 8px 8px 0;color:var(--ink);font-size:17px;line-height:1.75;font-weight:600;}
+    .footer-nav {display:flex;flex-wrap:wrap;gap:18px;}
     .essay p {margin-block:13px;font-size:18px;line-height:1.78;color:var(--ink-soft);}
     :lang(zh-CN) .essay p {font-size:17px;line-height:1.9;}
     .essay strong {color:var(--ink);font-weight:650;}
@@ -235,8 +249,94 @@
       </ul>
     </section>
     <p>To judge the terminal’s value, hold visual quality constant and measure how many times the model has to step in, how long debugging takes and how much it costs in API fees.</p>
+
+    <hr class="update-divider">
+    <h2 id="update-2026-12-17">Update: What Happened When We Tested the Prototypes</h2>
+    <p class="update-meta">Added <time datetime="2026-12-17">December 17, 2026</time></p>
+    <p>Judged strictly by whether they improve visual quality or cut cost, our language prototype (<code>vlang</code>) and terminal prototype (<code>vterm</code>) do not yet have proven gains. Running those rounds was still worthwhile. They gave us a much clearer picture of the actual problem.</p>
+
+    <h3 class="subhead">Where Things Stand</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th>Engineering status</th>
+            <th>Measured payoff</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cost analysis</td>
+            <td>Multiple rounds of real agent traces</td>
+            <td>Clear findings</td>
+          </tr>
+          <tr>
+            <td>Language (<code>vlang</code>)</td>
+            <td>Basic prototype built</td>
+            <td><strong>Not yet shown to improve drafts or lower cost</strong></td>
+          </tr>
+          <tr>
+            <td>Terminal (<code>vterm</code>)</td>
+            <td>Inspection, localization, regression checks, limited fixes</td>
+            <td><strong>Helps on controlled tasks, no consistent gain on open tasks</strong></td>
+          </tr>
+          <tr>
+            <td>Diffusion renderer (DiT)</td>
+            <td><a href="visual-coding-diffusion.html">Initial research notes</a></td>
+            <td>No experiments yet</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In our latest round, across 4 open-ended runs with tools available, the agent did not call a single tool on its own. That points to a real problem in the tool design and workflow, not just model capability.</p>
+
+    <h3 class="subhead">Five Takeaways from the Experiments</h3>
+    <p><strong>1. Refinement accounts for a large share of total work.</strong> Across two batches of real agent runs, post-draft overhead stayed remarkably consistent:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Share after first draft</th>
+            <th class="num">Batch 1</th>
+            <th class="num">Batch 2</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>LLM calls</td>
+            <td class="num">73.6%</td>
+            <td class="num">74.7%</td>
+          </tr>
+          <tr>
+            <td>Wall-clock time</td>
+            <td class="num">54.7%</td>
+            <td class="num">48.4%</td>
+          </tr>
+          <tr>
+            <td>API cost</td>
+            <td class="num">41.0%</td>
+            <td class="num">43.5%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Improving the first draft and making later edits cheaper matter equally.</p>
+    <p><strong>2. The real design question is granularity.</strong> What should the LLM decide, what should deterministic code compute, and what should a generative model fill in? That is the core question behind <code>vlang</code>.</p>
+    <p><strong>3. Visual correctness depends on creative intent.</strong> The same occlusion can be a bug in one shot and a deliberate framing choice in another. <strong>Creative intent has to drive both generation and verification.</strong> That is what connects <code>vlang</code> and <code>vterm</code>.</p>
+    <p><strong>4. Local edits and preservation matter equally.</strong> Pulling an off-frame actor back into view can break the focal length. Tweaking a motion can break an existing contact point. Visual Coding needs precise local edits that leave approved details untouched. That requirement carries straight over to diffusion rendering.</p>
+    <p><strong>5. A diffusion model could take high-frequency planning off the LLM’s plate.</strong> Let the LLM handle low-frequency, high-level discrete decisions while a DiT handles high-frequency, continuous visuals. That opens up asynchronous planning and rendering, as well as program-conditioned local editing. For now, this remains an untested hypothesis (explored further in the <a href="visual-coding-diffusion.html">next note</a>).</p>
+
+    <h3 class="subhead">How I View the Project Now</h3>
+    <p>So far, the most useful output is not the code we wrote, but a sharper framing of Visual Coding backed by real traces. I do not treat the current <code>vlang</code> and <code>vterm</code> prototypes as permanent systems to keep expanding. If a better design shows up, we can start over.</p>
+    <p>If I had to reduce the whole project to one question, it would be this:</p>
+    <blockquote>In Visual Coding, how should we split responsibilities across the LLM, deterministic code, and generative models to get the best visual quality and efficiency?</blockquote>
+    <p><code>vlang</code>, <code>vterm</code>, and a DiT renderer are all candidate answers to that question. Right now we have leads worth pursuing, but we are still a long way from proving that any of these solutions works in practice.</p>
     <footer>
-      <a href="index.html#blog">&larr; Back to blog</a>
+      <div class="footer-nav">
+        <a href="index.html#blog">&larr; Back to blog</a>
+        <a href="visual-coding-diffusion.html">Next: What Kind of Diffusion Model Does Visual Coding Need? &rarr;</a>
+      </div>
       <a href="#top">Back to top &uarr;</a>
     </footer>
   </article>
