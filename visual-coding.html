@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visual Coding Needs Its Own Language and Terminal — Yuanshen Guan</title>
-  <meta name="description" content="How does the cost of refinement change as quality requirements rise? A language could simplify edits, and a terminal could take over repeated checks.">
+  <meta name="description" content="The program ran cleanly. The runner drifted off center. In two batches of agent runs, roughly three quarters of model calls came after the first draft. Which checks could a program handle?">
   <meta name="author" content="Yuanshen Guan">
   <meta name="theme-color" content="#174f46">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Visual Coding Needs Its Own Language and Terminal">
-  <meta property="og:description" content="How does the cost of refinement change as quality requirements rise? A language could simplify edits, and a terminal could take over repeated checks.">
+  <meta property="og:description" content="The program ran cleanly. The runner drifted off center. In two batches of agent runs, roughly three quarters of model calls came after the first draft. Which checks could a program handle?">
   <meta property="og:url" content="https://guanys-dar.github.io/visual-coding.html">
   <meta property="og:image" content="https://guanys-dar.github.io/images/thumbnails/visual-coding-cover.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -22,133 +22,25 @@
   <link rel="stylesheet" href="stylesheet.css?v=20261211-1">
   <script src="analytics-config.js?v=20261208-1" defer></script>
   <script src="site.js?v=20261209-4" defer></script>
-  <style>
-    .essay {max-width:1024px; margin:auto; padding:52px 28px 60px; --column-gap:clamp(6px,1.6vw,14px); --green:#166458; --violet:#6252a1;}
-    .essay :is(header,p,h2,footer,figure) {max-width:730px;margin-inline:auto;}
-    .byline,.essay footer {color:var(--muted);font-size:14px;}
-    .essay h1,.essay h2 {font-family:var(--serif);line-height:1.3;text-wrap:balance;letter-spacing:-.018em;}
-    .essay h1 {font-size:clamp(32px,4.2vw,46px);margin:14px 0 22px;}
-    :lang(zh-CN) .essay h1 {font-size:clamp(29px,4.3vw,41px);}
-    .essay h2 {font-size:clamp(24px,3.4vw,29px);margin-block:36px 14px;}
-    .essay :is(h3,blockquote,.table-wrap,.update-list) {max-width:730px;margin-inline:auto;}
-    .essay code {font-family:var(--mono);font-size:.88em;background:#eef3f0;color:var(--ink);padding:1px 5px;border-radius:4px;}
-    .update-divider {max-width:730px;margin:46px auto 0;border:0;border-top:1px solid var(--line);}
-    .update-meta {max-width:730px;margin:10px auto 0;font-size:13.5px;color:var(--muted);}
-    .essay h3.subhead {font-size:20px;line-height:1.4;letter-spacing:-.014em;color:var(--ink);margin-block:30px 10px;}
-    .table-wrap {margin:18px auto 24px;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
-    .essay table {width:100%;border-collapse:collapse;font-size:15px;line-height:1.62;text-align:left;}
-    .essay th {background:#f3f7f4;color:var(--ink);font-weight:650;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;}
-    .essay td {padding:10px 14px;color:var(--ink-soft);border-top:1px solid var(--line-soft);vertical-align:top;}
-    .essay tbody tr:first-child td {border-top:none;}
-    .essay td:first-child {color:var(--ink);font-weight:600;white-space:nowrap;}
-    .essay td.num, .essay th.num {text-align:right;font-variant-numeric:tabular-nums;}
-    .essay blockquote {margin:20px auto 22px;padding:14px 18px;border-left:3px solid var(--green);background:#f3f7f5;border-radius:0 8px 8px 0;color:var(--ink);font-size:17px;line-height:1.75;font-weight:600;}
-    .footer-nav {display:flex;flex-wrap:wrap;gap:18px;}
-    .essay p {margin-block:13px;font-size:18px;line-height:1.78;color:var(--ink-soft);}
-    :lang(zh-CN) .essay p {font-size:17px;line-height:1.9;}
-    .essay strong {color:var(--ink);font-weight:650;}
-    .essay p a {text-decoration:underline;text-decoration-color:#94afa6;text-underline-offset:4px;}
-    .essay footer {display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:38px;padding-top:19px;}
-    .essay figure {margin:24px auto 30px;line-height:1.35;scroll-margin-top:8px;}
-    .diagram {background:white;border:1px solid var(--line);border-radius:14px;}
-    .essay .cost {margin-bottom:10px;padding:19px 0 0;border-top:1px solid var(--line);}
-    .cost figcaption {display:flex;align-items:center;column-gap:26px;row-gap:8px;flex-wrap:wrap;font-size:17px;font-weight:610;}
-    .cost figcaption b {margin-right:auto;font-weight:620;}
-    .draft {color:var(--green);}
-    .refine {color:var(--violet);}
-    .legend-item {display:inline-flex;align-items:center;gap:9px;}
-    .legend-item i {display:grid;place-items:center;width:27px;height:2px;background:currentColor;}
-    .legend-item i::before,.mark::before {content:"";width:9px;height:9px;border-radius:50%;background:currentColor;transform:translateY(-3.5px);}
-    .refine i::before,.refine.mark::before {border-radius:1.5px;transform:translateY(-3.5px) rotate(45deg);}
-    .plot {width:calc((100% + var(--column-gap)) * 2 / 3);position:relative;height:clamp(125px,20vw,148px);margin:52px auto 44px;}
-    .plot svg {position:absolute;width:100%;height:100%;inset:0;overflow:visible;fill:none;}
-    .plot path {stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
-    .plot .guide {color:#cfdad6;stroke-width:1.2;stroke-dasharray:2 5;}
-    .mark {position:absolute;left:var(--x);top:calc(100% - var(--share));display:grid;place-items:center;width:0;height:0;}
-    .mark::before {position:absolute;transform:none;box-shadow:0 0 0 1.6px var(--paper);}
-    .mark.refine::before {transform:rotate(45deg);}
-    .mark b {position:absolute;white-space:nowrap;font-size:clamp(19px,3.1vw,24px);font-weight:650;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;}
-    .mark.above b {bottom:12px;}
-    .mark.below b {top:12px;}
-    .levels {display:grid;grid-template-columns:repeat(3,1fr);gap:var(--column-gap);font-weight:610;text-align:center;font-size:17px;}
-    .essay .notes {max-width:730px;margin:28px auto 0;}
-    .notes h3 {color:var(--dot);margin:0 0 8px;font-size:21px;letter-spacing:-.018em;line-height:1.4;}
-    .notes h3 span {color:var(--muted);font-size:.87em;font-weight:480;display:inline-block;margin-left:.5em;}
-    .notes p {margin-block:8px;}
-    .notes ul {margin:10px 0 0;padding-left:1.28em;line-height:1.72;color:var(--ink-soft);font-size:18px;}
-    :lang(zh-CN) .notes ul {font-size:17px;line-height:1.85;}
-    .notes li {padding-inline-start:.17em;}
-    .notes li + li {margin-top:7px;}
-    .notes li::marker {color:var(--dot);}
-    .language {--dot:var(--green);}
-    .terminal {--dot:var(--violet);}
-    .essay .samples {margin-block:0 20px;}
-    .stills {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--column-gap);color:var(--ink);font-size:17px;font-weight:600;text-align:center;}
-    .stills img {display:block;width:100%;height:auto;border-radius:10px;}
-    .stills:hover {text-decoration:none;color:var(--accent);}
-    .samples figcaption {display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:3px 14px;margin-top:13px;color:var(--muted);font-size:13px;line-height:1.5;text-align:center;}
-    .samples figcaption a {font-weight:600;}
-    .samples figcaption span a {font-weight:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);}
-    .diagram {padding:22px 16px 24px;}
-    .diagram figcaption {font-size:28px;font-weight:700;letter-spacing:-.03em;text-align:center;}
-    .fork {display:block;width:100%;height:42px;stroke:#91a49e;stroke-width:1.7;fill:none;}
-    .branches {display:grid;grid-template-columns:38% 24% 38%;align-items:stretch;}
-    .branch {color:var(--green);background:#eef6f2;border-radius:12px;overflow:hidden;}
-    .branch:last-child {color:var(--violet);background:#f3f1fb;}
-    .branch h3 {display:flex;align-items:center;justify-content:center;text-align:center;min-height:68px;color:white;background:var(--green);font-size:19px;margin:0;padding:9px 10px;letter-spacing:-.025em;line-height:1.22;text-wrap:balance;}
-    .branch:last-child h3 {background:var(--violet);}
-    .branch ul {display:grid;grid-template-rows:repeat(3,1fr);margin:0;padding:6px 16px;list-style:none;}
-    .branch li {display:flex;align-items:center;gap:10px;min-height:57px;font-size:18px;font-weight:600;letter-spacing:-.012em;}
-    .branch li + li {border-top:1px solid rgb(32 46 43 / 10%);}
-    .branch svg {flex:none;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-    .handoff {align-self:center;display:flex;align-items:center;gap:0;color:#865014;font-size:17px;font-weight:650;text-align:center;text-wrap:balance;line-height:1.35;margin-top:68px;}
-    .handoff span {border:1px solid #ead2ad;border-radius:9px;padding:14px 3px;background:#fcf4e7;flex:1;min-width:0;}
-    .handoff i {display:block;background:#ab7c40;height:2px;width:10%;position:relative;}
-    .handoff i:last-child::after {content:"";position:absolute;right:2px;top:50%;width:8px;height:8px;border:solid #ab7c40;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg);}
-    @media (max-width:900px) {
-      .essay {padding:36px 21px 44px;}
+  <link rel="stylesheet" href="visual-coding.css?v=20261219-1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Visual Coding Needs Its Own Language and Terminal",
+    "url": "https://guanys-dar.github.io/visual-coding.html",
+    "description": "The program ran cleanly. The runner drifted off center. In two batches of agent runs, roughly three quarters of model calls came after the first draft. Which checks could a program handle?",
+    "inLanguage": "en",
+    "image": "https://guanys-dar.github.io/images/thumbnails/visual-coding-cover.png",
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-19",
+    "author": {
+      "@type": "Person",
+      "name": "Yuanshen Guan",
+      "url": "https://guanys-dar.github.io/"
     }
-    @media (max-width:740px) {
-      .essay {padding:30px 20px 38px;}
-      .essay p,:lang(zh-CN) .essay p {font-size:16px;}
-      .essay figure {margin-block:20px 28px;}
-      .diagram {padding:20px 16px;}
-      .diagram figcaption {font-size:24px;margin-bottom:17px;}
-      .fork {display:none;}
-      .branches {display:flex;flex-direction:column;}
-      .branch h3 {min-height:54px;font-size:19px;}
-      .branch li {min-height:49px;font-size:18px;gap:15px;}
-      .branch ul {padding-inline:21px;}
-      .branch svg {width:22px;height:22px;}
-      .branch .intent {order:1;}
-      .handoff {margin:0;flex-direction:column;}
-      .handoff i {width:2px;height:21px;}
-      .handoff span {padding:8px 21px;}
-      .handoff i:last-child::after {right:auto;left:50%;top:auto;bottom:2px;transform:translateX(-50%) rotate(135deg);}
-    }
-    @media (max-width:540px) {
-      .cost figcaption {justify-content:center;font-size:15px;column-gap:21px;}
-      .cost figcaption b {flex-basis:100%;text-align:center;}
-      .plot {margin:45px auto 43px;}
-      .plot path:not(.guide) {stroke-width:2.5;}
-      .levels {font-size:14px;}
-      .legend-item i {width:23px;}
-      .mark::before {box-shadow:0 0 0 1px var(--paper);}
-      .mark::before,.legend-item i::before {width:7px;height:7px;}
-      .legend-item i::before {transform:translateY(-2.5px);}
-      .refine i::before {transform:translateY(-2.5px) rotate(45deg);}
-      .mark.above b {bottom:14px;}
-      .mark.below b {top:14px;}
-      .notes h3 {font-size:19px;}
-      .notes h3 span {display:block;margin:2px 0 0;}
-      .notes ul,:lang(zh-CN) .notes ul {font-size:16px;padding-left:1.15em;}
-      .stills img {border-radius:6px;}
-      .samples figcaption {margin-top:10px;font-size:12px;}
-      .samples figcaption > a {flex-basis:100%;font-size:14px;}
-      .branch h3 {font-size:clamp(17px,4.9vw,19px);padding-inline:6px;}
-    }
-    @media print { .site-header,.essay footer {display:none;} .essay figure {break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;} }
-  </style>
+  }
+  </script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -164,180 +56,131 @@
   <main id="main">
   <article class="essay">
     <header>
-      <div class="byline"><a href="index.html">Yuanshen Guan</a> &nbsp;·&nbsp; <time datetime="2026-12-16">December 16, 2026</time></div>
+      <div class="byline"><a href="index.html">Yuanshen Guan</a><span>·</span><time datetime="2026-12-16">December 16, 2026</time><span>·</span><time datetime="2026-12-19">Revised Dec 19</time></div>
       <h1>Visual Coding Needs Its Own Language and Terminal</h1>
     </header>
-    <h2>How to calculate the cost of Visual Coding</h2>
-    <p>The cost of Visual Coding falls into two stages. <strong>Drafting</strong> takes us from the creative brief to the first draft. <strong>Refinement</strong> covers every subsequent change, from fixing mistakes to polishing the visuals and motion.</p>
-    <p>Track time, model interactions and API spend separately for each stage. To find refinement’s share of API costs, divide the amount spent after the first draft by the total bill.</p>
+    <p>I give the model a simple brief. Follow the runner and keep them in the center of the frame, even as they round the corner.</p>
+    <p>Suppose the model writes a Blender animation. Python exits cleanly. The video exports. I press play, and the runner drifts to the right on the turn.</p>
+    <p>A terminal can tell me which line of Python raised an exception. None did. <strong>If the error happens in frame 83, who reports it?</strong></p>
+    <p>I use Visual Coding to mean asking a language model to write a program that produces images and motion. What interests me about watching models like Astra and Fable make videos is what happens after they write the code. Which frames should they inspect? What went wrong? Did the fix break anything else? When should they stop? How much of that work could a program do for them?</p>
+
+    <h2 id="budget">What does the second draft cost?</h2>
+    <p>I draw the line at the first complete output I can watch. I call the work up to that point drafting, and everything afterward refinement. That includes both fixing mistakes and polishing the motion. I track model calls, elapsed time and API spend separately.</p>
+    <p>Take the <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-scaling">Newton’s cradle experiment from NVIDIA’s SANA team</a>. Cumulative cost over the first three rounds was $25, $53 and $83. Mean ratings were 6.25, 7.75 and 8.75. How would the bill split between drafting and refinement if we stopped at each of those points?</p>
     <figure id="cost" class="cost" aria-labelledby="cost-title">
-      <figcaption>
-        <b id="cost-title">Share of model cost</b>
-        <span class="legend-item draft"><i aria-hidden="true"></i>Drafting</span>
-        <span class="legend-item refine"><i aria-hidden="true"></i>Refinement</span>
-      </figcaption>
-      <div class="plot" role="img" aria-label="Low detail 100% Drafting, 0% Refinement. Medium detail 47% Drafting, 53% Refinement. High detail 30% Drafting, 70% Refinement.">
-        <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
-          <path class="guide" d="M0 0V100 M100 0V22 M100 78V100 M200 30V70"/>
-          <path class="draft" d="M0 0 C35 0 60 43 100 53 S164 70 200 70"/>
-          <path class="refine" d="M0 100 C35 100 60 57 100 47 S164 30 200 30"/>
-        </svg>
-        <span class="mark draft above" style="--x:0%;--share:100%"><b>100%</b></span>
-        <span class="mark refine below" style="--x:0%;--share:0%"><b>0%</b></span>
-        <span class="mark draft below" style="--x:50%;--share:47%"><b>47%</b></span>
-        <span class="mark refine above" style="--x:50%;--share:53%"><b>53%</b></span>
-        <span class="mark draft below" style="--x:100%;--share:30%"><b>30%</b></span>
-        <span class="mark refine above" style="--x:100%;--share:70%"><b>70%</b></span>
-      </div>
-      <div class="levels" aria-hidden="true"><span>Low detail</span><span>Medium detail</span><span>High detail</span></div>
-    </figure>
+          <figcaption>
+            <b id="cost-title">Newton’s cradle · Share of spend</b>
+            <span class="legend-item draft"><i aria-hidden="true"></i>Drafting</span>
+            <span class="legend-item refine"><i aria-hidden="true"></i>Refinement</span>
+          </figcaption>
+          <div class="plot" role="img" aria-label="Round 1 100% Drafting, 0% Refinement. Round 2 47% Drafting, 53% Refinement. Round 3 30% Drafting, 70% Refinement.">
+            <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="guide" d="M0 0V100 M100 0V22 M100 78V100 M200 30V70"/>
+              <path class="draft" d="M0 0 L100 53 200 70"/>
+              <path class="refine" d="M0 100 L100 47 200 30"/>
+            </svg>
+            <span class="mark draft above" style="--x:0%;--share:100%"><b>100%</b></span>
+            <span class="mark refine below" style="--x:0%;--share:0%"><b>0%</b></span>
+            <span class="mark draft below" style="--x:50%;--share:47%"><b>47%</b></span>
+            <span class="mark refine above" style="--x:50%;--share:53%"><b>53%</b></span>
+            <span class="mark draft below" style="--x:100%;--share:30%"><b>30%</b></span>
+            <span class="mark refine above" style="--x:100%;--share:70%"><b>70%</b></span>
+          </div>
+          <div class="levels" aria-hidden="true"><span>Round 1</span><span>Round 2</span><span>Round 3</span></div>
+        </figure>
+    <p>Stop after round three and $58, or about 70% of the bill, was spent after the first draft. These are <strong>three stopping points in a single task</strong>. The faces below come from a different reconstruction and simply illustrate how the level of detail can change.</p>
     <figure id="detail" class="samples">
-      <a class="stills" href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round" title="Watch SANA reconstruct the same shot in stages">
-        <span><img src="visual-detail-low.webp" width="480" height="360" alt="Early reconstruction with a rough face shape and blank eyes"></span>
-        <span><img src="visual-detail-medium.webp" width="480" height="360" alt="Intermediate reconstruction with defined features and shadows"></span>
-        <span><img src="visual-detail-high.webp" width="480" height="360" alt="Later reconstruction with more natural eyes and skin texture"></span>
-      </a>
-      <figcaption>
-        <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round">Detail illustrated by SANA’s face reconstruction ↗</a>
-        <span><i>Tears of Steel</i> © <a href="https://mango.blender.org/">Blender Foundation</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span>
-      </figcaption>
-    </figure>
-    <p><strong>In this example, refinement takes a larger share of the budget as the target gets more demanding.</strong> I used the <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-scaling">round-by-round figures from SANA’s Newton’s cradle experiment</a>, counted the first round as the draft and totaled the cost up to the first round that met each target score. The close-ups illustrate levels of detail only.</p>
+          <a class="stills" href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round" title="Watch SANA reconstruct the same shot in stages">
+            <span><img src="visual-detail-low.webp" width="480" height="360" alt="Early reconstruction with a rough face shape and blank eyes"></span>
+            <span><img src="visual-detail-medium.webp" width="480" height="360" alt="Intermediate reconstruction with defined features and shadows"></span>
+            <span><img src="visual-detail-high.webp" width="480" height="360" alt="Later reconstruction with more natural eyes and skin texture"></span>
+          </a>
+          <figcaption>
+            <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round">Detail illustrated by SANA’s face reconstruction ↗</a>
+            <span><i>Tears of Steel</i> © <a href="https://mango.blender.org/">Blender Foundation</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span>
+          </figcaption>
+        </figure>
+    <p>Does a bigger budget keep buying a better result? In the same report, the iced tea example went from $55 in round two to $112 in round three, but its mean score fell from 6.75 back to 6. If I looked only at the final video, I’d miss an expensive decision. <strong>At the end of round two, what reason did the model have to keep going?</strong></p>
+    <p>I also measured two batches of our own agent runs. These are the shares after the first draft, calculated separately from the SANA example.</p>
+    <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Share after first draft</th>
+                <th class="num">Batch 1</th>
+                <th class="num">Batch 2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>LLM calls</td>
+                <td class="num">73.6%</td>
+                <td class="num">74.7%</td>
+              </tr>
+              <tr>
+                <td>Wall-clock time</td>
+                <td class="num">54.7%</td>
+                <td class="num">48.4%</td>
+              </tr>
+              <tr>
+                <td>API cost</td>
+                <td class="num">41.0%</td>
+                <td class="num">43.5%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+    <p>In both batches, roughly three quarters of the calls, half the elapsed time and just over 40% of the API bill came after the first draft. The value of saving one call depends on which call we save. Some edits are well worth the expense. To figure out what we can skip, we need to look inside a round.</p>
+
     <h2 id="coding">Visual Coding Is More Than Coding</h2>
-    <p>Suppose the brief says, “Follow the lead actor and keep them centered.” The program can run without errors while the actor disappears from view on a turn. Alongside general-purpose programming tools, Visual Coding needs its own language to express what should appear on screen and its own Visual Terminal to check the result.</p>
+    <p>Back to the tracking shot. Suppose the runner drifts off center only in frames 83 through 88 of a ten-second clip at 24 fps. Sampling once a second could miss the entire stretch. Define what “centered” means and a program can check 240 projections to find those six frames.</p>
     <figure id="trace" class="diagram" aria-labelledby="diagram-title">
-      <figcaption id="diagram-title">Visual Coding</figcaption>
-      <svg class="fork" viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M500 5V19M190 41V28 Q190 19 200 19H800 Q810 19 810 28V41M185 35L190 41L195 35M805 35L810 41L815 35"/>
-      </svg>
-      <div class="branches">
-        <div class="branch">
-          <h3>Visual Programming Language</h3>
-          <ul>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>Write less code</li>
-            <li class="intent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a6 6 0 1 0 6 6M12 2a10 10 0 1 0 10 10M12 12l9-9m-4 0v4h4"/></svg>Express intent</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 6 9 9 10 3-1 9-5 9-10V6l-9-4Zm-4 10 3 3 5-6"/></svg>Prevent errors</li>
-          </ul>
-        </div>
-        <div class="handoff"><i aria-hidden="true"></i><span>Testable constraints</span><i aria-hidden="true"></i></div>
-        <div class="branch">
-          <h3>Visual Terminal</h3>
-          <ul>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 10A7.5 7.5 0 1 1 2.5 10a7.5 7.5 0 1 1 15 0ZM15.5 15.5 22 22"/></svg>Inspect the scene</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9h2M8 11l4 4 10-11"/></svg>Verify the fix</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0ZM9 9h6v6H9Z"/></svg>Suggest stopping</li>
-          </ul>
-        </div>
-      </div>
-    </figure>
-    <section class="notes language">
-      <h3>Visual Programming Language<span>What makes a useful abstraction?</span></h3>
-      <p>A dedicated language or a Python library could make the first draft shorter and keep later edits local. Three properties matter here.</p>
-      <ul>
-        <li><strong>Direct expression of intent.</strong> A tracking shot defines a relationship between the camera and the actor. The program computes the camera position for each frame.</li>
-        <li><strong>Independent, composable parts.</strong> Define the actor’s motion separately from the camera’s behavior. Change the route and the same tracking rule still applies.</li>
-        <li><strong>Testable constraints.</strong> Give “centered” a tolerance and the program can check the actor’s position in every frame.</li>
-      </ul>
-    </section>
-    <section class="notes terminal">
-      <h3>Visual Terminal<span>Which debugging tasks can it take over?</span></h3>
-      <ul>
-        <li><strong>Inspect.</strong> Scan for intervals where the actor drifts off center, saving the model repeated rounds of selecting, rendering and inspecting frames.</li>
-        <li><strong>Locate errors.</strong> Log the frames, objects and deviations. A visual traceback links them to the relevant camera code.</li>
-        <li><strong>Verify fixes.</strong> Recheck the affected frames after each edit and confirm that previously satisfied constraints still hold.</li>
-        <li><strong>Suggest when to stop.</strong> Signal when all testable constraints pass. Whether the shot feels natural still calls for judgment.</li>
-      </ul>
-    </section>
-    <p>To judge the terminal’s value, hold visual quality constant and measure how many times the model has to step in, how long debugging takes and how much it costs in API fees.</p>
+          <figcaption id="diagram-title">Visual Coding</figcaption>
+          <svg class="fork" viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M500 5V19M190 41V28 Q190 19 200 19H800 Q810 19 810 28V41M185 35L190 41L195 35M805 35L810 41L815 35"/>
+          </svg>
+          <div class="branches">
+            <div class="branch">
+              <h3>Visual Programming Language</h3>
+              <ul>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>Write less code</li>
+                <li class="intent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a6 6 0 1 0 6 6M12 2a10 10 0 1 0 10 10M12 12l9-9m-4 0v4h4"/></svg>Express intent</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 6 9 9 10 3-1 9-5 9-10V6l-9-4Zm-4 10 3 3 5-6"/></svg>Prevent errors</li>
+              </ul>
+            </div>
+            <div class="handoff"><i aria-hidden="true"></i><span>Testable constraints</span><i aria-hidden="true"></i></div>
+            <div class="branch">
+              <h3>Visual Terminal</h3>
+              <ul>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 10A7.5 7.5 0 1 1 2.5 10a7.5 7.5 0 1 1 15 0ZM15.5 15.5 22 22"/></svg>Inspect the scene</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9h2M8 11l4 4 10-11"/></svg>Verify the fix</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0ZM9 9h6v6H9Z"/></svg>Suggest stopping</li>
+              </ul>
+            </div>
+          </div>
+        </figure>
+    <h3 class="subhead">What should the language spare the model?</h3>
+    <p>I want the model to write down a tracking relationship. The runner’s route and the camera’s behavior should be independently editable. Change the route and the program computes new camera positions from the same rule. A Python library would be a fine starting point. The model chooses the shot and the program works out what that means for each frame.</p>
+    <p>For example, I might choose a point on the chest, keep it between 45% and 55% of the image width and require the runner to occupy 35% to 45% of the image height. The same two constraints can guide both the camera controller and the checker.</p>
+    <figure class="diagnostic"><figcaption>Example log · Tracking shot · Frame 83</figcaption><div class="readout"><b class="fail">FAIL</b><span>Chest at 63% of width. Target 45–55%.</span></div><div class="readout"><b class="pass">PASS</b><span>Height at 39% of frame. Target 35–45%.</span></div><div class="readout"><b class="unchecked">UNCHECKED</b><span>Occlusion has not been tested.</span></div></figure>
+    <h3 class="subhead">How does the terminal know the shot is fixed?</h3>
+    <p>Pulling the camera back can reduce the horizontal error in frame 83. It might also turn a close shot into a wide one. Check the runner’s height again after the fix. This looks a lot like regression testing. A Visual Terminal could identify the interval, object and broken constraint, trace the relationship to the camera code, and show the model just the frames that need attention.</p>
+    <p>Projection can be misleading too. A runner behind a wall can still project right onto the center of the frame. Visibility calls for a depth check or an estimate of the visible area. Whether that occlusion is a mistake depends on whether the director wanted the runner to emerge from behind the wall.</p>
+    <p>The failure I worry about most is a terminal reporting success on something it never checked. The more the model trusts that signal, the sooner it may stop. <strong>A reliable terminal has to distinguish passed, failed and unchecked.</strong></p>
 
-    <hr class="update-divider">
-    <h2 id="update-2026-12-17">Update: What Happened When We Tested the Prototypes</h2>
-    <p class="update-meta">Added <time datetime="2026-12-17">December 17, 2026</time></p>
-    <p>Judged strictly by whether they improve visual quality or cut cost, our language prototype (<code>vlang</code>) and terminal prototype (<code>vterm</code>) do not yet have proven gains. Running those rounds was still worthwhile. They gave us a much clearer picture of the actual problem.</p>
-
-    <h3 class="subhead">Where Things Stand</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Area</th>
-            <th>Engineering status</th>
-            <th>Measured payoff</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Cost analysis</td>
-            <td>Multiple rounds of real agent traces</td>
-            <td>Clear findings</td>
-          </tr>
-          <tr>
-            <td>Language (<code>vlang</code>)</td>
-            <td>Basic prototype built</td>
-            <td><strong>Not yet shown to improve drafts or lower cost</strong></td>
-          </tr>
-          <tr>
-            <td>Terminal (<code>vterm</code>)</td>
-            <td>Inspection, localization, regression checks, limited fixes</td>
-            <td><strong>Helps on controlled tasks, no consistent gain on open tasks</strong></td>
-          </tr>
-          <tr>
-            <td>Diffusion renderer (DiT)</td>
-            <td><a href="visual-coding-diffusion.html">Initial research notes</a></td>
-            <td>No experiments yet</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p>In our latest round, across 4 open-ended runs with tools available, the agent did not call a single tool on its own. That points to a real problem in the tool design and workflow, not just model capability.</p>
-
-    <h3 class="subhead">Five Takeaways from the Experiments</h3>
-    <p><strong>1. Refinement accounts for a large share of total work.</strong> Across two batches of real agent runs, post-draft overhead stayed remarkably consistent:</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Share after first draft</th>
-            <th class="num">Batch 1</th>
-            <th class="num">Batch 2</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>LLM calls</td>
-            <td class="num">73.6%</td>
-            <td class="num">74.7%</td>
-          </tr>
-          <tr>
-            <td>Wall-clock time</td>
-            <td class="num">54.7%</td>
-            <td class="num">48.4%</td>
-          </tr>
-          <tr>
-            <td>API cost</td>
-            <td class="num">41.0%</td>
-            <td class="num">43.5%</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Improving the first draft and making later edits cheaper matter equally.</p>
-    <p><strong>2. The real design question is granularity.</strong> What should the LLM decide, what should deterministic code compute, and what should a generative model fill in? That is the core question behind <code>vlang</code>.</p>
-    <p><strong>3. Visual correctness depends on creative intent.</strong> The same occlusion can be a bug in one shot and a deliberate framing choice in another. <strong>Creative intent has to drive both generation and verification.</strong> That is what connects <code>vlang</code> and <code>vterm</code>.</p>
-    <p><strong>4. Local edits and preservation matter equally.</strong> Pulling an off-frame actor back into view can break the focal length. Tweaking a motion can break an existing contact point. Visual Coding needs precise local edits that leave approved details untouched. That requirement carries straight over to diffusion rendering.</p>
-    <p><strong>5. A diffusion model could take high-frequency planning off the LLM’s plate.</strong> Let the LLM handle low-frequency, high-level discrete decisions while a DiT handles high-frequency, continuous visuals. That opens up asynchronous planning and rendering, as well as program-conditioned local editing. For now, this remains an untested hypothesis (explored further in the <a href="visual-coding-diffusion.html">next note</a>).</p>
-
-    <h3 class="subhead">How I View the Project Now</h3>
-    <p>So far, the most useful output is not the code we wrote, but a sharper framing of Visual Coding backed by real traces. I do not treat the current <code>vlang</code> and <code>vterm</code> prototypes as permanent systems to keep expanding. If a better design shows up, we can start over.</p>
-    <p>If I had to reduce the whole project to one question, it would be this:</p>
-    <blockquote>In Visual Coding, how should we split responsibilities across the LLM, deterministic code, and generative models to get the best visual quality and efficiency?</blockquote>
-    <p><code>vlang</code>, <code>vterm</code>, and a DiT renderer are all candidate answers to that question. Right now we have leads worth pursuing, but we are still a long way from proving that any of these solutions works in practice.</p>
-    <footer>
-      <div class="footer-nav">
-        <a href="index.html#blog">&larr; Back to blog</a>
-        <a href="visual-coding-diffusion.html">Next: What Kind of Diffusion Model Does Visual Coding Need? &rarr;</a>
-      </div>
-      <a href="#top">Back to top &uarr;</a>
+    <h2 id="update-2026-12-17">We offered the tools. Did the agent use them?</h2>
+    <p>On December 17 we ran two tasks under three conditions each. The first used the existing workflow. The second added read-only access to <code>vterm</code>. The third also provided <code>vlang</code>. Four of the six runs had access to the new tools.</p>
+    <p><strong>Across those four runs, the agent used the new tools zero times.</strong> It wrote Blender Python directly, rendered previews and revised the code after looking at them. We had implemented some checks, error localization, regression tests and limited repairs. Controlled tests caught some deliberately introduced errors. In the open-ended runs, those checks never had a chance to affect a revision.</p>
+    <p>That tells us something about adoption. Subtracting one group’s cost or quality score from another’s tells us little about the tools’ value in use. Four runs can’t distinguish a hard-to-find entry point from a task where the agent judged its existing preview sufficient.</p>
+    <p>I’d start by replaying the same scenes offline with known errors interspersed among clean shots. Count misses and false alarms. Then keep the preview workflow identical and automatically attach the diagnostic report for one group. Have people judge the clips blind, and compare calls, elapsed time and cost at comparable quality.</p>
+    <p>Tracking is a good place to start because I can write down a test for “centered.” What if the thing I liked about the previous take was a splash of water I never put in the code? That one is for the <a href="visual-coding-diffusion.html">renderer</a>.</p>
+    <footer class="related">
+      <div class="series"><a href="index.html#blog">&larr; Back to blog</a><a href="#top">Back to top &uarr;</a></div>
+      <nav aria-label="Visual Coding series"><ol>
+        <li aria-current="page">Visual Coding Needs Its Own Language and Terminal</li>
+        <li><a href="visual-coding-diffusion.html">What Kind of Diffusion Model Does Visual Coding Need?</a></li>
+        <li><a href="full-duplex.html">What Does Full Duplex Mean for Visual Creation?</a></li>
+      </ol></nav>
     </footer>
   </article>
   </main>

@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visual Coding 需要自己的语言和终端 — 关源伸</title>
-  <meta name="description" content="视频要求越精细，迭代可能越贵。语言能让模型少写多少代码？终端能替它完成多少次检查？">
+  <meta name="description" content="程序没有报错，主角却在第 83 帧偏离了画面中央。两批 Agent 的运行记录里，约四分之三的模型调用发生在首稿之后。哪些检查可以交给程序？">
   <meta name="author" content="关源伸">
   <meta name="theme-color" content="#174f46">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Visual Coding 需要自己的语言和终端">
-  <meta property="og:description" content="视频要求越精细，迭代可能越贵。语言能让模型少写多少代码？终端能替它完成多少次检查？">
+  <meta property="og:description" content="程序没有报错，主角却在第 83 帧偏离了画面中央。两批 Agent 的运行记录里，约四分之三的模型调用发生在首稿之后。哪些检查可以交给程序？">
   <meta property="og:url" content="https://guanys-dar.github.io/visual-coding_zh.html">
   <meta property="og:image" content="https://guanys-dar.github.io/images/thumbnails/visual-coding-cover.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -22,133 +22,25 @@
   <link rel="stylesheet" href="stylesheet.css?v=20261211-1">
   <script src="analytics-config.js?v=20261208-1" defer></script>
   <script src="site.js?v=20261209-4" defer></script>
-  <style>
-    .essay {max-width:1024px; margin:auto; padding:52px 28px 60px; --column-gap:clamp(6px,1.6vw,14px); --green:#166458; --violet:#6252a1;}
-    .essay :is(header,p,h2,footer,figure) {max-width:730px;margin-inline:auto;}
-    .byline,.essay footer {color:var(--muted);font-size:14px;}
-    .essay h1,.essay h2 {font-family:var(--serif);line-height:1.3;text-wrap:balance;letter-spacing:-.018em;}
-    .essay h1 {font-size:clamp(32px,4.2vw,46px);margin:14px 0 22px;}
-    :lang(zh-CN) .essay h1 {font-size:clamp(29px,4.3vw,41px);}
-    .essay h2 {font-size:clamp(24px,3.4vw,29px);margin-block:36px 14px;}
-    .essay :is(h3,blockquote,.table-wrap,.update-list) {max-width:730px;margin-inline:auto;}
-    .essay code {font-family:var(--mono);font-size:.88em;background:#eef3f0;color:var(--ink);padding:1px 5px;border-radius:4px;}
-    .update-divider {max-width:730px;margin:46px auto 0;border:0;border-top:1px solid var(--line);}
-    .update-meta {max-width:730px;margin:10px auto 0;font-size:13.5px;color:var(--muted);}
-    .essay h3.subhead {font-size:20px;line-height:1.4;letter-spacing:-.014em;color:var(--ink);margin-block:30px 10px;}
-    .table-wrap {margin:18px auto 24px;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
-    .essay table {width:100%;border-collapse:collapse;font-size:15px;line-height:1.65;text-align:left;}
-    .essay th {background:#f3f7f4;color:var(--ink);font-weight:650;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;}
-    .essay td {padding:10px 14px;color:var(--ink-soft);border-top:1px solid var(--line-soft);vertical-align:top;}
-    .essay tbody tr:first-child td {border-top:none;}
-    .essay td:first-child {color:var(--ink);font-weight:600;white-space:nowrap;}
-    .essay td.num, .essay th.num {text-align:right;font-variant-numeric:tabular-nums;}
-    .essay blockquote {margin:20px auto 22px;padding:14px 18px;border-left:3px solid var(--green);background:#f3f7f5;border-radius:0 8px 8px 0;color:var(--ink);font-size:17px;line-height:1.8;font-weight:600;}
-    .footer-nav {display:flex;flex-wrap:wrap;gap:18px;}
-    .essay p {margin-block:13px;font-size:18px;line-height:1.78;color:var(--ink-soft);}
-    :lang(zh-CN) .essay p {font-size:17px;line-height:1.9;}
-    .essay strong {color:var(--ink);font-weight:650;}
-    .essay p a {text-decoration:underline;text-decoration-color:#94afa6;text-underline-offset:4px;}
-    .essay footer {display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:38px;padding-top:19px;}
-    .essay figure {margin:24px auto 30px;line-height:1.35;scroll-margin-top:8px;}
-    .diagram {background:white;border:1px solid var(--line);border-radius:14px;}
-    .essay .cost {margin-bottom:10px;padding:19px 0 0;border-top:1px solid var(--line);}
-    .cost figcaption {display:flex;align-items:center;column-gap:26px;row-gap:8px;flex-wrap:wrap;font-size:17px;font-weight:610;}
-    .cost figcaption b {margin-right:auto;font-weight:620;}
-    .draft {color:var(--green);}
-    .refine {color:var(--violet);}
-    .legend-item {display:inline-flex;align-items:center;gap:9px;}
-    .legend-item i {display:grid;place-items:center;width:27px;height:2px;background:currentColor;}
-    .legend-item i::before,.mark::before {content:"";width:9px;height:9px;border-radius:50%;background:currentColor;transform:translateY(-3.5px);}
-    .refine i::before,.refine.mark::before {border-radius:1.5px;transform:translateY(-3.5px) rotate(45deg);}
-    .plot {width:calc((100% + var(--column-gap)) * 2 / 3);position:relative;height:clamp(125px,20vw,148px);margin:52px auto 44px;}
-    .plot svg {position:absolute;width:100%;height:100%;inset:0;overflow:visible;fill:none;}
-    .plot path {stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
-    .plot .guide {color:#cfdad6;stroke-width:1.2;stroke-dasharray:2 5;}
-    .mark {position:absolute;left:var(--x);top:calc(100% - var(--share));display:grid;place-items:center;width:0;height:0;}
-    .mark::before {position:absolute;transform:none;box-shadow:0 0 0 1.6px var(--paper);}
-    .mark.refine::before {transform:rotate(45deg);}
-    .mark b {position:absolute;white-space:nowrap;font-size:clamp(19px,3.1vw,24px);font-weight:650;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;}
-    .mark.above b {bottom:12px;}
-    .mark.below b {top:12px;}
-    .levels {display:grid;grid-template-columns:repeat(3,1fr);gap:var(--column-gap);font-weight:610;text-align:center;font-size:17px;}
-    .essay .notes {max-width:730px;margin:28px auto 0;}
-    .notes h3 {color:var(--dot);margin:0 0 8px;font-size:21px;letter-spacing:-.018em;line-height:1.4;}
-    .notes h3 span {color:var(--muted);font-size:.87em;font-weight:480;display:inline-block;margin-left:.5em;}
-    .notes p {margin-block:8px;}
-    .notes ul {margin:10px 0 0;padding-left:1.28em;line-height:1.72;color:var(--ink-soft);font-size:18px;}
-    :lang(zh-CN) .notes ul {font-size:17px;line-height:1.85;}
-    .notes li {padding-inline-start:.17em;}
-    .notes li + li {margin-top:7px;}
-    .notes li::marker {color:var(--dot);}
-    .language {--dot:var(--green);}
-    .terminal {--dot:var(--violet);}
-    .essay .samples {margin-block:0 20px;}
-    .stills {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--column-gap);color:var(--ink);font-size:17px;font-weight:600;text-align:center;}
-    .stills img {display:block;width:100%;height:auto;border-radius:10px;}
-    .stills:hover {text-decoration:none;color:var(--accent);}
-    .samples figcaption {display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:3px 14px;margin-top:13px;color:var(--muted);font-size:13px;line-height:1.5;text-align:center;}
-    .samples figcaption a {font-weight:600;}
-    .samples figcaption span a {font-weight:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);}
-    .diagram {padding:22px 16px 24px;}
-    .diagram figcaption {font-size:28px;font-weight:700;letter-spacing:-.03em;text-align:center;}
-    .fork {display:block;width:100%;height:42px;stroke:#91a49e;stroke-width:1.7;fill:none;}
-    .branches {display:grid;grid-template-columns:38% 24% 38%;align-items:stretch;}
-    .branch {color:var(--green);background:#eef6f2;border-radius:12px;overflow:hidden;}
-    .branch:last-child {color:var(--violet);background:#f3f1fb;}
-    .branch h3 {display:flex;align-items:center;justify-content:center;text-align:center;min-height:68px;color:white;background:var(--green);font-size:19px;margin:0;padding:9px 10px;letter-spacing:-.025em;line-height:1.22;text-wrap:balance;}
-    .branch:last-child h3 {background:var(--violet);}
-    .branch ul {display:grid;grid-template-rows:repeat(3,1fr);margin:0;padding:6px 16px;list-style:none;}
-    .branch li {display:flex;align-items:center;gap:10px;min-height:57px;font-size:18px;font-weight:600;letter-spacing:-.012em;}
-    .branch li + li {border-top:1px solid rgb(32 46 43 / 10%);}
-    .branch svg {flex:none;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-    .handoff {align-self:center;display:flex;align-items:center;gap:0;color:#865014;font-size:17px;font-weight:650;text-align:center;text-wrap:balance;line-height:1.35;margin-top:68px;}
-    .handoff span {border:1px solid #ead2ad;border-radius:9px;padding:14px 3px;background:#fcf4e7;flex:1;min-width:0;}
-    .handoff i {display:block;background:#ab7c40;height:2px;width:10%;position:relative;}
-    .handoff i:last-child::after {content:"";position:absolute;right:2px;top:50%;width:8px;height:8px;border:solid #ab7c40;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg);}
-    @media (max-width:900px) {
-      .essay {padding:36px 21px 44px;}
+  <link rel="stylesheet" href="visual-coding.css?v=20261219-1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Visual Coding 需要自己的语言和终端",
+    "url": "https://guanys-dar.github.io/visual-coding_zh.html",
+    "description": "程序没有报错，主角却在第 83 帧偏离了画面中央。两批 Agent 的运行记录里，约四分之三的模型调用发生在首稿之后。哪些检查可以交给程序？",
+    "inLanguage": "zh-CN",
+    "image": "https://guanys-dar.github.io/images/thumbnails/visual-coding-cover.png",
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-19",
+    "author": {
+      "@type": "Person",
+      "name": "关源伸",
+      "url": "https://guanys-dar.github.io/index_zh.html"
     }
-    @media (max-width:740px) {
-      .essay {padding:30px 20px 38px;}
-      .essay p,:lang(zh-CN) .essay p {font-size:16px;}
-      .essay figure {margin-block:20px 28px;}
-      .diagram {padding:20px 16px;}
-      .diagram figcaption {font-size:24px;margin-bottom:17px;}
-      .fork {display:none;}
-      .branches {display:flex;flex-direction:column;}
-      .branch h3 {min-height:54px;font-size:19px;}
-      .branch li {min-height:49px;font-size:18px;gap:15px;}
-      .branch ul {padding-inline:21px;}
-      .branch svg {width:22px;height:22px;}
-      .branch .intent {order:1;}
-      .handoff {margin:0;flex-direction:column;}
-      .handoff i {width:2px;height:21px;}
-      .handoff span {padding:8px 21px;}
-      .handoff i:last-child::after {right:auto;left:50%;top:auto;bottom:2px;transform:translateX(-50%) rotate(135deg);}
-    }
-    @media (max-width:540px) {
-      .cost figcaption {justify-content:center;font-size:15px;column-gap:21px;}
-      .cost figcaption b {flex-basis:100%;text-align:center;}
-      .plot {margin:45px auto 43px;}
-      .plot path:not(.guide) {stroke-width:2.5;}
-      .levels {font-size:14px;}
-      .legend-item i {width:23px;}
-      .mark::before {box-shadow:0 0 0 1px var(--paper);}
-      .mark::before,.legend-item i::before {width:7px;height:7px;}
-      .legend-item i::before {transform:translateY(-2.5px);}
-      .refine i::before {transform:translateY(-2.5px) rotate(45deg);}
-      .mark.above b {bottom:14px;}
-      .mark.below b {top:14px;}
-      .notes h3 {font-size:19px;}
-      .notes h3 span {display:block;margin:2px 0 0;}
-      .notes ul,:lang(zh-CN) .notes ul {font-size:16px;padding-left:1.15em;}
-      .stills img {border-radius:6px;}
-      .samples figcaption {margin-top:10px;font-size:12px;}
-      .samples figcaption > a {flex-basis:100%;font-size:14px;}
-      .branch h3 {font-size:clamp(17px,4.9vw,19px);padding-inline:6px;}
-    }
-    @media print { .site-header,.essay footer {display:none;} .essay figure {break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;} }
-  </style>
+  }
+  </script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳至正文</a>
@@ -164,180 +56,131 @@
   <main id="main">
   <article class="essay">
     <header>
-      <div class="byline"><a href="index_zh.html">关源伸</a> &nbsp;·&nbsp; <time datetime="2026-12-16">2026 年 12 月 16 日</time></div>
+      <div class="byline"><a href="index_zh.html">关源伸</a><span>·</span><time datetime="2026-12-16">2026 年 12 月 16 日</time><span>·</span><time datetime="2026-12-19">12 月 19 日修订</time></div>
       <h1>Visual Coding 需要自己的语言和终端</h1>
     </header>
-    <h2>如何计算 Visual Coding 的成本</h2>
-    <p>Visual Coding 的成本分为两部分。<strong>Drafting</strong> 是从创作要求到首稿的过程。<strong>Refinement</strong> 是此后的所有修改，既包括修复错误，也包括打磨画面和动作。</p>
-    <p>以首稿完成为界，分别统计两段的耗时、模型交互轮次和 API 费用。用首稿之后的 API 费用除以总费用，就能得到 Refinement 的费用占比。</p>
+    <p>「跟着主角跑，转弯的时候也让他待在画面中央。」</p>
+    <p>假设模型用 Blender 写好了这段动画。Python 顺利退出，视频也导出来了。播放到转弯的地方，主角却偏到了画面右边。</p>
+    <p>一旦程序崩溃，普通终端能告诉我哪一行 Python 抛了异常。这次程序从头到尾都没出错。<strong>如果错误发生在第 83 帧，谁来报错？</strong></p>
+    <p>我把让语言模型写程序来生成画面和动作的做法叫作 Visual Coding。看 Astra、Fable 这类模型做视频，最让我好奇的是它们写完代码之后的那段时间。该抽哪几帧看，哪里出了问题，改完以后有没有弄坏别的地方，什么时候可以停？每次都让大模型重新看一遍，有多少工作其实可以交给程序？</p>
+
+    <h2 id="budget">第一稿之后，还要花多少钱？</h2>
+    <p>我以第一次能看的完整输出为界。此前是首稿（Drafting），此后是修改（Refinement）。修复穿帮和打磨动作都算修改。我分别统计两个阶段的模型调用次数、实际耗时和 API 费用。</p>
+    <p>先看 <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-scaling">NVIDIA SANA 的牛顿摆实验</a>。前三轮累计费用是 25、53、83 美元，平均评分依次为 6.25、7.75、8.75。如果分别在这三轮停下，首稿和修改各占多少？</p>
     <figure id="cost" class="cost" aria-labelledby="cost-title">
-      <figcaption>
-        <b id="cost-title">模型费用占比</b>
-        <span class="legend-item draft"><i aria-hidden="true"></i>Drafting</span>
-        <span class="legend-item refine"><i aria-hidden="true"></i>Refinement</span>
-      </figcaption>
-      <div class="plot" role="img" aria-label="低精细度 100% Drafting, 0% Refinement. 中等精细度 47% Drafting, 53% Refinement. 高精细度 30% Drafting, 70% Refinement.">
-        <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
-          <path class="guide" d="M0 0V100 M100 0V22 M100 78V100 M200 30V70"/>
-          <path class="draft" d="M0 0 C35 0 60 43 100 53 S164 70 200 70"/>
-          <path class="refine" d="M0 100 C35 100 60 57 100 47 S164 30 200 30"/>
-        </svg>
-        <span class="mark draft above" style="--x:0%;--share:100%"><b>100%</b></span>
-        <span class="mark refine below" style="--x:0%;--share:0%"><b>0%</b></span>
-        <span class="mark draft below" style="--x:50%;--share:47%"><b>47%</b></span>
-        <span class="mark refine above" style="--x:50%;--share:53%"><b>53%</b></span>
-        <span class="mark draft below" style="--x:100%;--share:30%"><b>30%</b></span>
-        <span class="mark refine above" style="--x:100%;--share:70%"><b>70%</b></span>
-      </div>
-      <div class="levels" aria-hidden="true"><span>低精细度</span><span>中等精细度</span><span>高精细度</span></div>
-    </figure>
+          <figcaption>
+            <b id="cost-title">牛顿摆 · 累计费用占比</b>
+            <span class="legend-item draft"><i aria-hidden="true"></i>Drafting</span>
+            <span class="legend-item refine"><i aria-hidden="true"></i>Refinement</span>
+          </figcaption>
+          <div class="plot" role="img" aria-label="第 1 轮 100% Drafting, 0% Refinement. 第 2 轮 47% Drafting, 53% Refinement. 第 3 轮 30% Drafting, 70% Refinement.">
+            <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="guide" d="M0 0V100 M100 0V22 M100 78V100 M200 30V70"/>
+              <path class="draft" d="M0 0 L100 53 200 70"/>
+              <path class="refine" d="M0 100 L100 47 200 30"/>
+            </svg>
+            <span class="mark draft above" style="--x:0%;--share:100%"><b>100%</b></span>
+            <span class="mark refine below" style="--x:0%;--share:0%"><b>0%</b></span>
+            <span class="mark draft below" style="--x:50%;--share:47%"><b>47%</b></span>
+            <span class="mark refine above" style="--x:50%;--share:53%"><b>53%</b></span>
+            <span class="mark draft below" style="--x:100%;--share:30%"><b>30%</b></span>
+            <span class="mark refine above" style="--x:100%;--share:70%"><b>70%</b></span>
+          </div>
+          <div class="levels" aria-hidden="true"><span>第 1 轮</span><span>第 2 轮</span><span>第 3 轮</span></div>
+        </figure>
+    <p>第三轮停下，首稿之后花了 58 美元，约占总费用的 70%。图里的三个点是<strong>同一次任务的三个停止位置</strong>。下面的人脸来自另一段重建，只用来直观地看细节如何变化。</p>
     <figure id="detail" class="samples">
-      <a class="stills" href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round" title="查看 SANA 同一镜头的逐步重建演示">
-        <span><img src="visual-detail-low.webp" width="480" height="360" alt="早期重建，脸部轮廓粗略，眼睛缺少细节"></span>
-        <span><img src="visual-detail-medium.webp" width="480" height="360" alt="中期重建，五官和面部阴影逐渐清晰"></span>
-        <span><img src="visual-detail-high.webp" width="480" height="360" alt="后期重建，眼神和皮肤纹理更自然"></span>
-      </a>
-      <figcaption>
-        <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round">精细度示意 · SANA 人脸重建 ↗</a>
-        <span><i>Tears of Steel</i> © <a href="https://mango.blender.org/">Blender Foundation</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span>
-      </figcaption>
-    </figure>
-    <p>在这组估算中，<strong>画面要求越精细，后续迭代的费用占比越高。</strong>我用 <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#test-time-scaling">SANA 牛顿摆实验的逐轮记录</a>做了计算，把首轮结果当作首稿，达到目标评分就停止计费。人脸特写仅用于对比精细度。</p>
+          <a class="stills" href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round" title="查看 SANA 同一镜头的逐步重建演示">
+            <span><img src="visual-detail-low.webp" width="480" height="360" alt="早期重建，脸部轮廓粗略，眼睛缺少细节"></span>
+            <span><img src="visual-detail-medium.webp" width="480" height="360" alt="中期重建，五官和面部阴影逐渐清晰"></span>
+            <span><img src="visual-detail-high.webp" width="480" height="360" alt="后期重建，眼神和皮肤纹理更自然"></span>
+          </a>
+          <figcaption>
+            <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/#round-by-round">精细度示意 · SANA 人脸重建 ↗</a>
+            <span><i>Tears of Steel</i> © <a href="https://mango.blender.org/">Blender Foundation</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span>
+          </figcaption>
+        </figure>
+    <p>那是不是预算越多，效果就越好？同一份报告里，冰茶那一项从第二轮的 55 美元加到第三轮的 112 美元，平均分却从 6.75 回到 6。只看终稿，我会漏掉一个很贵的决定。<strong>第二轮结束时，模型有没有理由再做一轮？</strong></p>
+    <p>我也统计了自己两批 Agent 运行记录。以下都是首稿之后的占比，和上面的 SANA 案例分开计算。</p>
+    <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>指标（首稿后占比）</th>
+                <th class="num">第一批</th>
+                <th class="num">第二批</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>LLM 调用次数</td>
+                <td class="num">73.6%</td>
+                <td class="num">74.7%</td>
+              </tr>
+              <tr>
+                <td>耗时</td>
+                <td class="num">54.7%</td>
+                <td class="num">48.4%</td>
+              </tr>
+              <tr>
+                <td>API 费用</td>
+                <td class="num">41.0%</td>
+                <td class="num">43.5%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+    <p>两批里，首稿完成后都还剩下约四分之三的模型调用，约一半的时间，四成多的 API 费用。少调一次模型能省多少钱，取决于省掉的是哪一次。而且有些修改很值。要找能省掉的工作，得看模型每一轮具体在做什么。</p>
+
     <h2 id="coding">Visual Coding 不只是 Coding</h2>
-    <p>“跟拍主角，让他始终在画面中央。”即使程序顺利跑完，主角也可能一转弯就出了画。除了通用编程语言和终端，Visual Coding 还需要自己的语言来表达创作意图，也需要自己的 Visual Terminal 来检查渲染结果。</p>
+    <p>回到跟拍。假设视频长 10 秒，每秒 24 帧，只在第 83 到 88 帧偏离中心。每秒抽一帧，很容易整个漏掉。可一旦我把「居中」说清楚，程序逐帧算 240 次投影就能找出这六帧。</p>
     <figure id="trace" class="diagram" aria-labelledby="diagram-title">
-      <figcaption id="diagram-title">Visual Coding</figcaption>
-      <svg class="fork" viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M500 5V19M190 41V28 Q190 19 200 19H800 Q810 19 810 28V41M185 35L190 41L195 35M805 35L810 41L815 35"/>
-      </svg>
-      <div class="branches">
-        <div class="branch">
-          <h3>Visual Programming Language</h3>
-          <ul>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>提高表达效率</li>
-            <li class="intent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a6 6 0 1 0 6 6M12 2a10 10 0 1 0 10 10M12 12l9-9m-4 0v4h4"/></svg>明确创作意图</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 6 9 9 10 3-1 9-5 9-10V6l-9-4Zm-4 10 3 3 5-6"/></svg>减少错误</li>
-          </ul>
-        </div>
-        <div class="handoff"><i aria-hidden="true"></i><span>可验证的约束</span><i aria-hidden="true"></i></div>
-        <div class="branch">
-          <h3>Visual Terminal</h3>
-          <ul>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 10A7.5 7.5 0 1 1 2.5 10a7.5 7.5 0 1 1 15 0ZM15.5 15.5 22 22"/></svg>自动检查</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9h2M8 11l4 4 10-11"/></svg>自动验证</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0ZM9 9h6v6H9Z"/></svg>辅助停止</li>
-          </ul>
-        </div>
-      </div>
-    </figure>
-    <section class="notes language">
-      <h3>Visual Programming Language<span>抽象层应该具备哪些性质？</span></h3>
-      <p>这层抽象可以是一门专用语言，也可以是一个 Python 库。它要让模型用更少的代码写出首稿，也要让模型修改一个动作时，不必重写整段场景。</p>
-      <ul>
-        <li><strong>能直接表达意图。</strong>用“跟拍”描述相机与主角的关系，把逐帧计算相机位置的工作交给程序。</li>
-        <li><strong>能组合，也能单独修改。</strong>把角色动作与镜头运动分开定义。主角改走另一条路，跟拍规则依然有效。</li>
-        <li><strong>能写出可验证的约束。</strong>给“居中”设一个允许偏差，程序就能逐帧判断主角是否偏离了画面中心。</li>
-      </ul>
-    </section>
-    <section class="notes terminal">
-      <h3>Visual Terminal<span>哪些调试工作可以交给程序？</span></h3>
-      <ul>
-        <li><strong>自动检查。</strong>按约束扫描画面，找出主角偏离中心的时间段，让模型只看出问题的片段。</li>
-        <li><strong>定位错误。</strong>在错误日志里记录异常帧、对象和偏差，用 Visual Traceback 追溯到对应的镜头代码。</li>
-        <li><strong>自动验证。</strong>修改后复查出错片段，同时检查原本满足的约束有没有被破坏。</li>
-        <li><strong>辅助停止。</strong>当所有可检查的约束都已满足，提示模型可以结束调试。镜头是否自然，仍需要审美判断。</li>
-      </ul>
-    </section>
-    <p>怎样判断 Visual Terminal 是否有效？在同等画面质量下，看模型少介入了几轮，调试省了多少时间和 API 费用。</p>
+          <figcaption id="diagram-title">Visual Coding</figcaption>
+          <svg class="fork" viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M500 5V19M190 41V28 Q190 19 200 19H800 Q810 19 810 28V41M185 35L190 41L195 35M805 35L810 41L815 35"/>
+          </svg>
+          <div class="branches">
+            <div class="branch">
+              <h3>Visual Programming Language</h3>
+              <ul>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>提高表达效率</li>
+                <li class="intent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a6 6 0 1 0 6 6M12 2a10 10 0 1 0 10 10M12 12l9-9m-4 0v4h4"/></svg>明确创作意图</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 6 9 9 10 3-1 9-5 9-10V6l-9-4Zm-4 10 3 3 5-6"/></svg>减少错误</li>
+              </ul>
+            </div>
+            <div class="handoff"><i aria-hidden="true"></i><span>可验证的约束</span><i aria-hidden="true"></i></div>
+            <div class="branch">
+              <h3>Visual Terminal</h3>
+              <ul>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 10A7.5 7.5 0 1 1 2.5 10a7.5 7.5 0 1 1 15 0ZM15.5 15.5 22 22"/></svg>自动检查</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9h2M8 11l4 4 10-11"/></svg>自动验证</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0ZM9 9h6v6H9Z"/></svg>辅助停止</li>
+              </ul>
+            </div>
+          </div>
+        </figure>
+    <h3 class="subhead">语言要替模型省掉什么？</h3>
+    <p>我希望模型写下的是跟拍关系。主角从哪儿跑、镜头怎么跟，可以分别修改。换一条路线，程序沿用原来的跟拍规则，重新算出机位。这样的语言可以先做成 Python 库。关键在于模型决定拍什么，程序把这个决定落实到每一帧。</p>
+    <p>比如我选胸口作为参考点，要求它的横坐标落在画面宽度的 45% 到 55% 之间，人物高度占画面的 35% 到 45%。这两条约束可以同时交给相机控制器和检查程序。</p>
+    <figure class="diagnostic"><figcaption>示例日志 · 跟拍镜头 · 第 83 帧</figcaption><div class="readout"><b class="fail">FAIL</b><span>胸口横坐标 63%，要求 45%–55%</span></div><div class="readout"><b class="pass">PASS</b><span>人物高度 39%，要求 35%–45%</span></div><div class="readout"><b class="unchecked">UNCHECKED</b><span>尚未检查遮挡</span></div></figure>
+    <h3 class="subhead">终端凭什么说镜头已经修好了？</h3>
+    <p>第 83 帧偏右，把相机拉远就能缩小偏差，代价是近景可能变成远景。修完得再查人物高度。这就像代码里的回归测试。Visual Terminal 可以报告哪段时间、哪个对象、哪条约束出了问题，顺着跟拍关系找到负责的镜头代码，把需要看的片段交给模型。</p>
+    <p>投影也会骗人。主角站在墙后面，胸口依然可以投影到正中央。要判断人有没有被挡住，还得查深度或实际可见区域。至于这个遮挡是否穿帮，得先知道导演是否想让人从墙后走出来。</p>
+    <p>所以我最担心的错误，是终端把没查过的东西也报成通过。模型越相信这条消息，就越可能提前结束。<strong>一个可靠的终端得把检查通过、检查失败和没有检查分开。</strong></p>
 
-    <hr class="update-divider">
-    <h2 id="update-2026-12-17">实验更新：语言和终端原型跑完几轮之后</h2>
-    <p class="update-meta">补充于 <time datetime="2026-12-17">2026 年 12 月 17 日</time></p>
-    <p>如果拿“能不能真正提高画面质量、省下成本”来衡量，我们做的语言原型（<code>vlang</code>）和终端原型（<code>vterm</code>）目前还没有拿到站得住脚的收益。不过这几轮实验没白跑，至少把问题本身看清楚了。</p>
-
-    <h3 class="subhead">目前走到哪一步</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>方向</th>
-            <th>工程进度</th>
-            <th>实际效果</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>成本分析</td>
-            <td>完成多轮真实 Agent 运行记录分析</td>
-            <td>结论明确</td>
-          </tr>
-          <tr>
-            <td>语言原型（<code>vlang</code>）</td>
-            <td>实现基础语法原型</td>
-            <td><strong>还没证明能提高首稿质量或降成本</strong></td>
-          </tr>
-          <tr>
-            <td>终端原型（<code>vterm</code>）</td>
-            <td>支持检查、定位、回归和有限修复</td>
-            <td><strong>受控任务有收益，开放任务没有稳定收益</strong></td>
-          </tr>
-          <tr>
-            <td>扩散渲染（DiT）</td>
-            <td>整理出<a href="visual-coding-diffusion_zh.html">初步研究思路</a></td>
-            <td>还没开始实验</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p>最新一轮实验里，4 次把工具开放给 Agent，Agent 一次都没主动调用。这说明不只是算法问题，工具的形态和接入方式本身也不够顺手。</p>
-
-    <h3 class="subhead">几轮实验留下的五个判断</h3>
-    <p><strong>1. 首稿之后，修改开销确实占了大头。</strong>两批真实 Agent 实验中，首稿完成后的开销占比非常接近：</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>指标（首稿后占比）</th>
-            <th class="num">第一批</th>
-            <th class="num">第二批</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>LLM 调用次数</td>
-            <td class="num">73.6%</td>
-            <td class="num">74.7%</td>
-          </tr>
-          <tr>
-            <td>耗时</td>
-            <td class="num">54.7%</td>
-            <td class="num">48.4%</td>
-          </tr>
-          <tr>
-            <td>API 费用</td>
-            <td class="num">41.0%</td>
-            <td class="num">43.5%</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p>把首稿写好和把后续修改做轻，两件事一样重要。</p>
-    <p><strong>2. 语言层真正要回答的是分工粒度。</strong>哪些该让 LLM 决定，哪些该交给程序精确算出来，哪些该留给生成模型补全？这是 <code>vlang</code> 最核心的问题。</p>
-    <p><strong>3. 画面算不算错，取决于导演想拍什么。</strong>同一个遮挡，有时是穿帮，有时是刻意安排的镜头。<strong>创作意图得同时用于生成和检查</strong>，这也是把 <code>vlang</code> 和 <code>vterm</code> 连在一起的关键。</p>
-    <p><strong>4. 改得准和守得住一样重要。</strong>把出画的人物拉回镜头，可能顺手破坏了景别。调一下动作，可能把原本对上的接触关系改歪。Visual Coding 天然需要精准的局部修改能力，同时保住其他画面不被误改。这一点也延伸到了扩散渲染器上。</p>
-    <p><strong>5. 扩散模型有机会替 LLM 分担高频规划。</strong>让 LLM 只负责低频、高层的离散决策，把高频、连续的视觉生成交给 DiT。顺着这个方向，可以探索异步规划与渲染，以及带程序条件的局部编辑。目前这仍是一个待验证的假设，展开讨论见<a href="visual-coding-diffusion_zh.html">下一篇随笔</a>。</p>
-
-    <h3 class="subhead">现在怎么看这个项目</h3>
-    <p>到目前为止，最有价值的产出不是写出来的代码，而是把 Visual Coding 的问题重新想明白了，也拿到了真实实验数据。已经写好的 <code>vlang</code> 和 <code>vterm</code>，我不会当成非维护不可的既定方案，需要的话随时可以推倒重来。</p>
-    <p>如果整个方向只留一个核心问题，我会留这一句：</p>
-    <blockquote>在 Visual Coding 里，LLM、确定性程序和生成模型各自该管到哪一层，才能把画面质量和效率都做到最好？</blockquote>
-    <p><code>vlang</code>、<code>vterm</code> 和扩散渲染器，都只是这个问题下面的候选方案。现在手里有了一些值得继续挖的线索，但离证明方案真的有效，还有明显距离。</p>
-    <footer>
-      <div class="footer-nav">
-        <a href="index_zh.html#blog">&larr; 返回博客</a>
-        <a href="visual-coding-diffusion_zh.html">下一篇：Visual Coding 需要什么样的 Diffusion Model？ &rarr;</a>
-      </div>
-      <a href="#top">回到顶部 &uarr;</a>
+    <h2 id="update-2026-12-17">把工具给了 Agent，它用了吗？</h2>
+    <p>12 月 17 日，我们用两个任务各跑了三种设置。第一组沿用原有工作流，第二组开放只读的 <code>vterm</code>，第三组再提供 <code>vlang</code>。共六次运行，其中四次可以使用新工具。</p>
+    <p><strong>这四次里，新工具被主动使用了零次。</strong>Agent 仍然直接写 Blender Python，渲染预览，再看图修改。我们已经实现了部分检查、定位、回归和有限修复，受控测试能查出一些预先设置的问题。这一轮开放任务里，它们没有机会改变修改过程。</p>
+    <p>这组结果只回答了工具放在那里会不会被用。拿三组的费用或画质直接相减，推不出工具本身值多少钱。只看这四次，我也分不清 Agent 是没发现入口、觉得用不上，还是原来的预览就够了。</p>
+    <p>下一步我会先离线重放同一份场景，把已知错误夹在正常镜头里，统计漏报和误报。然后在相同的预览流程里，只给一组自动附上检查结果。最后让人盲评成片，质量相当时再比较调用次数、耗时和费用。</p>
+    <p>跟拍是个好起点，因为我能写下「居中」的判据。可假如我喜欢的，恰好是上一版里一朵没写进代码的水花呢？这就轮到<a href="visual-coding-diffusion_zh.html">渲染器</a>了。</p>
+    <footer class="related">
+      <div class="series"><a href="index_zh.html#blog">&larr; 返回博客</a><a href="#top">回到顶部 &uarr;</a></div>
+      <nav aria-label="Visual Coding 系列"><ol>
+        <li aria-current="page">Visual Coding 需要自己的语言和终端</li>
+        <li><a href="visual-coding-diffusion_zh.html">Visual Coding 需要什么样的 Diffusion Model？</a></li>
+        <li><a href="full-duplex_zh.html">全双工如何改变视觉创作？</a></li>
+      </ol></nav>
     </footer>
   </article>
   </main>

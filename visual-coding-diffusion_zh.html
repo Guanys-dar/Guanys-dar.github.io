@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visual Coding 需要什么样的 Diffusion Model？ — 关源伸</title>
-  <meta name="description" content="把渲染交给扩散模型后，画面还能像代码一样局部修改吗？围绕增量渲染、低频规划与高频生成、原生少步 DiT 三个方向展开讨论。">
+  <meta name="description" content="只把红风衣改成蓝色，为什么还得再选一次水花？用同一份代码渲染两种水花，检验渲染器能否记住选中的那一版。">
   <meta name="author" content="关源伸">
   <meta name="theme-color" content="#174f46">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Visual Coding 需要什么样的 Diffusion Model？">
-  <meta property="og:description" content="围绕增量渲染、低频规划与高频生成、原生少步 DiT，讨论面向 Visual Coding 的扩散模型设计假设。">
+  <meta property="og:description" content="只把红风衣改成蓝色，为什么还得再选一次水花？用同一份代码渲染两种水花，检验渲染器能否记住选中的那一版。">
   <meta property="og:url" content="https://guanys-dar.github.io/visual-coding-diffusion_zh.html">
   <meta property="og:image" content="https://guanys-dar.github.io/images/thumbnails/visual-coding-diffusion-cover.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -22,132 +22,25 @@
   <link rel="stylesheet" href="stylesheet.css?v=20261211-1">
   <script src="analytics-config.js?v=20261208-1" defer></script>
   <script src="site.js?v=20261209-4" defer></script>
-  <style>
-    .essay {max-width:1024px; margin:auto; padding:52px 28px 60px; --green:#166458; --violet:#6252a1;}
-    .essay :is(header,p,h2,h3,footer,figure,.table-wrap) {max-width:730px; margin-inline:auto;}
-    .byline, .essay footer {color:var(--muted); font-size:14px;}
-    .essay h1, .essay h2 {font-family:var(--serif); line-height:1.3; text-wrap:balance; letter-spacing:-.018em;}
-    .essay h1 {font-size:clamp(29px,4.3vw,41px); margin:14px 0 22px;}
-    .essay h2 {font-size:clamp(22px,3.2vw,27px); margin-block:40px 14px;}
-    .essay h3 {font-size:20px; line-height:1.4; letter-spacing:-.014em; color:var(--ink); margin-block:30px 10px;}
-    .essay p {margin-block:13px; font-size:17px; line-height:1.9; color:var(--ink-soft);}
-    .essay strong {color:var(--ink); font-weight:650;}
-    .essay p a {text-decoration:underline; text-decoration-color:#94afa6; text-underline-offset:4px;}
-    .essay p a:hover {color:var(--accent-hover);}
-
-    /* Equation comparison figure */
-    .eq-card {
-      margin:24px auto 26px;
-      padding:20px 24px;
-      background:var(--surface);
-      border:1px solid var(--line);
-      border-radius:12px;
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:16px;
+  <link rel="stylesheet" href="visual-coding.css?v=20261219-1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Visual Coding 需要什么样的 Diffusion Model？",
+    "url": "https://guanys-dar.github.io/visual-coding-diffusion_zh.html",
+    "description": "只把红风衣改成蓝色，为什么还得再选一次水花？用同一份代码渲染两种水花，检验渲染器能否记住选中的那一版。",
+    "inLanguage": "zh-CN",
+    "image": "https://guanys-dar.github.io/images/thumbnails/visual-coding-diffusion-cover.png",
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-19",
+    "author": {
+      "@type": "Person",
+      "name": "关源伸",
+      "url": "https://guanys-dar.github.io/index_zh.html"
     }
-    .eq-box {
-      padding:14px 16px;
-      border-radius:9px;
-      background:#f4f8f6;
-      border:1px solid var(--line-soft);
-      display:flex;
-      flex-direction:column;
-      gap:8px;
-    }
-    .eq-box--refine {
-      background:#f5f3fb;
-      border-color:#e2ddf2;
-    }
-    .eq-label {
-      font-size:12px;
-      font-weight:700;
-      letter-spacing:.06em;
-      text-transform:uppercase;
-      color:var(--green);
-    }
-    .eq-box--refine .eq-label {color:var(--violet);}
-    .eq-math {
-      font-family:Georgia, 'Times New Roman', serif;
-      font-size:21px;
-      line-height:1.3;
-      color:var(--ink);
-      letter-spacing:.01em;
-    }
-    .eq-math var {font-style:italic;}
-    .eq-math .arr {
-      display:inline-block;
-      margin:0 8px;
-      color:var(--muted);
-      font-style:normal;
-    }
-
-    /* Clean editorial tables */
-    .table-wrap {
-      margin:22px auto 26px;
-      overflow-x:auto;
-      border:1px solid var(--line);
-      border-radius:10px;
-      background:var(--surface);
-    }
-    .essay table {
-      width:100%;
-      border-collapse:collapse;
-      font-size:15px;
-      line-height:1.65;
-      text-align:left;
-    }
-    .essay th {
-      background:#f3f7f4;
-      color:var(--ink);
-      font-weight:650;
-      padding:11px 15px;
-      border-bottom:1px solid var(--line);
-      white-space:nowrap;
-    }
-    .essay td {
-      padding:11px 15px;
-      color:var(--ink-soft);
-      border-top:1px solid var(--line-soft);
-      vertical-align:top;
-    }
-    .essay tbody tr:first-child td {border-top:none;}
-    .essay td:first-child {
-      color:var(--ink);
-      font-weight:600;
-      white-space:nowrap;
-    }
-
-    .essay footer {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      flex-wrap:wrap;
-      gap:12px;
-      border-top:1px solid var(--line);
-      margin-top:42px;
-      padding-top:19px;
-    }
-    .footer-nav {
-      display:flex;
-      flex-wrap:wrap;
-      gap:18px;
-    }
-
-    @media (max-width:740px) {
-      .essay {padding:30px 20px 38px;}
-      .essay p {font-size:16px;}
-      .eq-card {grid-template-columns:1fr; padding:16px;}
-      .eq-math {font-size:19px;}
-      .essay table {font-size:14px;}
-      .essay th, .essay td {padding:9px 12px;}
-      .essay td:first-child {white-space:normal;}
-    }
-    @media print {
-      .site-header, .essay footer {display:none;}
-      .eq-card, .table-wrap {break-inside:avoid;}
-    }
-  </style>
+  }
+  </script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳至正文</a>
@@ -161,127 +54,188 @@
     </nav>
   </div>
   <main id="main">
-    <article class="essay">
-      <header>
-        <div class="byline"><a href="index_zh.html">关源伸</a> &nbsp;·&nbsp; <time datetime="2026-12-17">2026 年 12 月 17 日</time></div>
-        <h1>Visual Coding 需要什么样的 Diffusion Model？</h1>
-      </header>
+  <article class="essay">
+    <header>
+      <div class="byline"><a href="index_zh.html">关源伸</a><span>·</span><time datetime="2026-12-17">2026 年 12 月 17 日</time><span>·</span><time datetime="2026-12-19">12 月 19 日修订</time></div>
+      <h1>Visual Coding 需要什么样的 Diffusion Model？</h1>
+    </header>
+    <p>女孩穿着红风衣跑过积水。鞋底落下，几滴水刚好溅到衣角。我看了好几版，最喜欢这一条。现在只想把风衣换成蓝色。</p>
+    <p>我改了一行代码。风衣变蓝了，四颗纽扣却变成了三颗，水花也换了个形状。</p>
+    <p>这是我给扩散渲染器出的一道假想题。两段视频都可以很好看。可我只改了颜色，<strong>为什么还要再选一次水花？</strong></p>
 
-      <p>想象一个镜头。女孩穿着红色风衣跑过积水。镜头跟得很好，鞋底踩进水里的那一刻，水花刚好溅到衣角。整段视频我已经很满意了，只想把风衣换成蓝色。</p>
-      <p>我改了一行代码，风衣变蓝了。四颗纽扣却变成了三颗，水花也换了个形状。</p>
-      <p>两段视频都很好看。可我只改了颜色，<strong>为什么还要再选一次水花？</strong></p>
-      <p>在<a href="visual-coding_zh.html">上一篇文章</a>里，我把视觉创作分成首稿（Drafting）和后续修改（Refinement）。假设 Visual Coding 已经能精确控制场景、镜头和动作，把最后一步渲染交给扩散模型之后，画面还能像代码一样容易修改吗？</p>
+    <h2 id="incremental">同一份代码，两个正确答案</h2>
+    <p>在<a href="visual-coding_zh.html">上一篇</a>里，我想把镜头和动作写进程序。程序规定女孩什么时候踩进水里，至于每一滴水往哪儿飞，交给 Diffusion Transformer（DiT）补全。这样分工很自然，直到我想改第二版。</p>
+    <p>假设同一份场景代码 <var>S</var> 渲染了两次。A 里有一滴水飞得特别高，B 里水花贴着地面散开。我分别选中 A 和 B，执行完全相同的改色操作 Δ<var>S</var>。</p>
+    <figure><div class="fig-head"><span>选中的原片</span><span>同一行改色指令</span></div><div class="splash-grid"><div><b>A</b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 155" class="splash" role="img" aria-label="红风衣，高处一颗水滴">
+    <defs>
+     <linearGradient id="fog-A0" x2=".75" y2="1"><stop stop-color="#3c5962"/><stop offset=".66" stop-color="#96acac"/><stop offset="1" stop-color="#f4d7ac"/></linearGradient>
+     <linearGradient id="sky-A0" x2="0" y2="1"><stop stop-color="#8eaeaf"/><stop offset=".62" stop-color="#537781"/><stop offset="1" stop-color="#405965"/></linearGradient>
+     <linearGradient id="cloth-A0"><stop stop-color="#7e282b"/><stop offset=".3" stop-color="#ce4937"/><stop offset=".57" stop-color="#f78155"/><stop offset=".8" stop-color="#ce4937"/><stop offset="1" stop-color="#7e282b"/></linearGradient>
+    </defs>
+    <path fill="url(#fog-A0)" d="M0 0H320V155H0Z"/>
+    <path fill="#223e4b" opacity=".16" d="M0 40h41v37h17v-49h50v72H0zm233 50v-33h14v-28h23v47h15v-56h35v80h-86z"/>
+    <g fill="#ffebc3" opacity=".62"><circle cx="52" cy="69" r="3"/><circle cx="66" cy="60" r="5"/><circle cx="30" cy="66" r="2"/><circle cx="228" cy="70" r="4"/><circle cx="247" cy="64" r="3"/><circle cx="268" cy="65" r="6"/><circle cx="289" cy="68" r="3"/></g>
+    <path fill="url(#sky-A0)" d="M0 91H320V155H0Z"/>
+    <path fill="#eefbff" opacity=".33" d="M8 96h68l-42 2zm210 0h92l-75 2zm-80 26h172l-121 3zm-98 15h61l-31 1zM11 107h253l-215 2z"/>
+    <path fill="#ce4937" opacity=".7" d="M87 155l26-4-42-3 72-2-39-2 100-3-47 4 31 4-32 1 29 5z"/>
+    <path fill="#142e3b" opacity=".5" d="M149 155l40-9-30-1 20-6-27-4 67-1-28 11 20 3-44 7z"/>
+    <path fill="#253746" d="M111 33l37 6-25 37-37 8-19-9 35-11z"/>
+    <path fill="#192d39" d="M100 62l4 19-32 3-15 15q-9 6-15 0l12-30 12-5 11 6z"/>
+    <path fill="#e5dac2" d="M42 97q2 2 9-1l8-10 8-12 2 7-11 18q-11 8-16 2z"/>
+    <path fill="#334954" d="M139 39l24-9 23 31 5 49-23 2-9-38z"/>
+    <path fill="#172e3a" d="M159 83l34-4-1 28q3 6 22 8 11 2 10 10h-59l2-15z"/>
+    <path fill="#f3e0bf" d="M165 122l59-2-1 6h-58z"/>
+    <path fill="url(#cloth-A0)" d="M117-7h59l4 34q-2 12 13 32-30-3-49 1Q91 69 55 46q31 3 62-53z"/>
+    <path fill="#7e282b" opacity=".52" d="M127 3q-8 30-58 46 32 15 68-1-19 6-27 2 18-20 17-47zm21 4 2 52h10l-7-46z"/>
+    <path fill="#f78155" d="M110 4l67-1v7l-71 1z"/>
+    <path fill="none" stroke="#f5d8a3" opacity=".65" d="M147 5h12v6h-12zM69 48q42 17 81 8l36-1"/>
+    <g fill="#422e2a" stroke="#efce95" stroke-width=".9"><circle cx="158" cy="17" r="2.8"/><circle cx="159" cy="28" r="2.8"/><circle cx="160" cy="39" r="2.8"/><circle cx="161" cy="50" r="2.8"/></g>
+    <g stroke="#c5e2e6" fill="none" opacity=".75"><ellipse cx="194" cy="126" rx="86" ry="8"/><ellipse cx="194" cy="126" rx="57" ry="4"/></g>
+    <g fill="#b7e3eb" stroke="#ecfcff" stroke-width="1.35"><path d="M210 126Q244 117 251 73Q251 108 238 117L263 105 244 123 274 119 253 127zM176 126Q139 125 121 96L137 119 109 113 142 127z"/><circle cx="252" cy="43" r="3.2"/><circle cx="257" cy="65" r="2.1"/><circle cx="248" cy="60" r="1.4"/><circle cx="117" cy="88" r="2.5"/><circle cx="231" cy="89" r="1.6"/><circle cx="263" cy="97" r="2.1"/><circle cx="267" cy="82" r="1.5"/><circle cx="242" cy="101" r=".65"/><circle cx="129" cy="110" r=".65"/><circle cx="296" cy="92" r=".65"/><circle cx="143" cy="109" r=".65"/><circle cx="236" cy="109" r=".65"/><circle cx="124" cy="98" r=".65"/><circle cx="250" cy="117" r=".65"/><circle cx="297" cy="121" r=".65"/><circle cx="141" cy="98" r=".65"/><circle cx="291" cy="104" r=".65"/><circle cx="128" cy="96" r=".65"/><circle cx="136" cy="117" r=".65"/><circle cx="288" cy="115" r=".65"/><circle cx="119" cy="101" r=".65"/><circle cx="114" cy="121" r=".65"/><circle cx="154" cy="123" r=".65"/><circle cx="299" cy="112" r=".65"/><circle cx="256" cy="91" r=".65"/><circle cx="271" cy="105" r=".65"/></g>
+    <path fill="#e9faff" d="M111 126q38 2 52-3l16 3 16-3 20 2 18-3 28 4 9-1-16 3-38 1-18 2-34-3-20 2z"/>
+    </svg>
+    </div>
+    <div><b>A′</b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 155" class="splash" role="img" aria-label="蓝风衣，高处一颗水滴">
+    <defs>
+     <linearGradient id="fog-A1" x2=".75" y2="1"><stop stop-color="#3c5962"/><stop offset=".66" stop-color="#96acac"/><stop offset="1" stop-color="#f4d7ac"/></linearGradient>
+     <linearGradient id="sky-A1" x2="0" y2="1"><stop stop-color="#8eaeaf"/><stop offset=".62" stop-color="#537781"/><stop offset="1" stop-color="#405965"/></linearGradient>
+     <linearGradient id="cloth-A1"><stop stop-color="#163e70"/><stop offset=".3" stop-color="#2562a8"/><stop offset=".57" stop-color="#5b9fe3"/><stop offset=".8" stop-color="#2562a8"/><stop offset="1" stop-color="#163e70"/></linearGradient>
+    </defs>
+    <path fill="url(#fog-A1)" d="M0 0H320V155H0Z"/>
+    <path fill="#223e4b" opacity=".16" d="M0 40h41v37h17v-49h50v72H0zm233 50v-33h14v-28h23v47h15v-56h35v80h-86z"/>
+    <g fill="#ffebc3" opacity=".62"><circle cx="52" cy="69" r="3"/><circle cx="66" cy="60" r="5"/><circle cx="30" cy="66" r="2"/><circle cx="228" cy="70" r="4"/><circle cx="247" cy="64" r="3"/><circle cx="268" cy="65" r="6"/><circle cx="289" cy="68" r="3"/></g>
+    <path fill="url(#sky-A1)" d="M0 91H320V155H0Z"/>
+    <path fill="#eefbff" opacity=".33" d="M8 96h68l-42 2zm210 0h92l-75 2zm-80 26h172l-121 3zm-98 15h61l-31 1zM11 107h253l-215 2z"/>
+    <path fill="#2562a8" opacity=".7" d="M87 155l26-4-42-3 72-2-39-2 100-3-47 4 31 4-32 1 29 5z"/>
+    <path fill="#142e3b" opacity=".5" d="M149 155l40-9-30-1 20-6-27-4 67-1-28 11 20 3-44 7z"/>
+    <path fill="#253746" d="M111 33l37 6-25 37-37 8-19-9 35-11z"/>
+    <path fill="#192d39" d="M100 62l4 19-32 3-15 15q-9 6-15 0l12-30 12-5 11 6z"/>
+    <path fill="#e5dac2" d="M42 97q2 2 9-1l8-10 8-12 2 7-11 18q-11 8-16 2z"/>
+    <path fill="#334954" d="M139 39l24-9 23 31 5 49-23 2-9-38z"/>
+    <path fill="#172e3a" d="M159 83l34-4-1 28q3 6 22 8 11 2 10 10h-59l2-15z"/>
+    <path fill="#f3e0bf" d="M165 122l59-2-1 6h-58z"/>
+    <path fill="url(#cloth-A1)" d="M117-7h59l4 34q-2 12 13 32-30-3-49 1Q91 69 55 46q31 3 62-53z"/>
+    <path fill="#163e70" opacity=".52" d="M127 3q-8 30-58 46 32 15 68-1-19 6-27 2 18-20 17-47zm21 4 2 52h10l-7-46z"/>
+    <path fill="#5b9fe3" d="M110 4l67-1v7l-71 1z"/>
+    <path fill="none" stroke="#f5d8a3" opacity=".65" d="M147 5h12v6h-12zM69 48q42 17 81 8l36-1"/>
+    <g fill="#422e2a" stroke="#efce95" stroke-width=".9"><circle cx="158" cy="17" r="2.8"/><circle cx="159" cy="28" r="2.8"/><circle cx="160" cy="39" r="2.8"/><circle cx="161" cy="50" r="2.8"/></g>
+    <g stroke="#c5e2e6" fill="none" opacity=".75"><ellipse cx="194" cy="126" rx="86" ry="8"/><ellipse cx="194" cy="126" rx="57" ry="4"/></g>
+    <g fill="#b7e3eb" stroke="#ecfcff" stroke-width="1.35"><path d="M210 126Q244 117 251 73Q251 108 238 117L263 105 244 123 274 119 253 127zM176 126Q139 125 121 96L137 119 109 113 142 127z"/><circle cx="252" cy="43" r="3.2"/><circle cx="257" cy="65" r="2.1"/><circle cx="248" cy="60" r="1.4"/><circle cx="117" cy="88" r="2.5"/><circle cx="231" cy="89" r="1.6"/><circle cx="263" cy="97" r="2.1"/><circle cx="267" cy="82" r="1.5"/><circle cx="242" cy="101" r=".65"/><circle cx="129" cy="110" r=".65"/><circle cx="296" cy="92" r=".65"/><circle cx="143" cy="109" r=".65"/><circle cx="236" cy="109" r=".65"/><circle cx="124" cy="98" r=".65"/><circle cx="250" cy="117" r=".65"/><circle cx="297" cy="121" r=".65"/><circle cx="141" cy="98" r=".65"/><circle cx="291" cy="104" r=".65"/><circle cx="128" cy="96" r=".65"/><circle cx="136" cy="117" r=".65"/><circle cx="288" cy="115" r=".65"/><circle cx="119" cy="101" r=".65"/><circle cx="114" cy="121" r=".65"/><circle cx="154" cy="123" r=".65"/><circle cx="299" cy="112" r=".65"/><circle cx="256" cy="91" r=".65"/><circle cx="271" cy="105" r=".65"/></g>
+    <path fill="#e9faff" d="M111 126q38 2 52-3l16 3 16-3 20 2 18-3 28 4 9-1-16 3-38 1-18 2-34-3-20 2z"/>
+    </svg>
+    </div>
+    <div><b>B</b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 155" class="splash" role="img" aria-label="红风衣，水花贴着路面散开">
+    <defs>
+     <linearGradient id="fog-B0" x2=".75" y2="1"><stop stop-color="#3c5962"/><stop offset=".66" stop-color="#96acac"/><stop offset="1" stop-color="#f4d7ac"/></linearGradient>
+     <linearGradient id="sky-B0" x2="0" y2="1"><stop stop-color="#8eaeaf"/><stop offset=".62" stop-color="#537781"/><stop offset="1" stop-color="#405965"/></linearGradient>
+     <linearGradient id="cloth-B0"><stop stop-color="#7e282b"/><stop offset=".3" stop-color="#ce4937"/><stop offset=".57" stop-color="#f78155"/><stop offset=".8" stop-color="#ce4937"/><stop offset="1" stop-color="#7e282b"/></linearGradient>
+    </defs>
+    <path fill="url(#fog-B0)" d="M0 0H320V155H0Z"/>
+    <path fill="#223e4b" opacity=".16" d="M0 40h41v37h17v-49h50v72H0zm233 50v-33h14v-28h23v47h15v-56h35v80h-86z"/>
+    <g fill="#ffebc3" opacity=".62"><circle cx="52" cy="69" r="3"/><circle cx="66" cy="60" r="5"/><circle cx="30" cy="66" r="2"/><circle cx="228" cy="70" r="4"/><circle cx="247" cy="64" r="3"/><circle cx="268" cy="65" r="6"/><circle cx="289" cy="68" r="3"/></g>
+    <path fill="url(#sky-B0)" d="M0 91H320V155H0Z"/>
+    <path fill="#eefbff" opacity=".33" d="M8 96h68l-42 2zm210 0h92l-75 2zm-80 26h172l-121 3zm-98 15h61l-31 1zM11 107h253l-215 2z"/>
+    <path fill="#ce4937" opacity=".7" d="M87 155l26-4-42-3 72-2-39-2 100-3-47 4 31 4-32 1 29 5z"/>
+    <path fill="#142e3b" opacity=".5" d="M149 155l40-9-30-1 20-6-27-4 67-1-28 11 20 3-44 7z"/>
+    <path fill="#253746" d="M111 33l37 6-25 37-37 8-19-9 35-11z"/>
+    <path fill="#192d39" d="M100 62l4 19-32 3-15 15q-9 6-15 0l12-30 12-5 11 6z"/>
+    <path fill="#e5dac2" d="M42 97q2 2 9-1l8-10 8-12 2 7-11 18q-11 8-16 2z"/>
+    <path fill="#334954" d="M139 39l24-9 23 31 5 49-23 2-9-38z"/>
+    <path fill="#172e3a" d="M159 83l34-4-1 28q3 6 22 8 11 2 10 10h-59l2-15z"/>
+    <path fill="#f3e0bf" d="M165 122l59-2-1 6h-58z"/>
+    <path fill="url(#cloth-B0)" d="M117-7h59l4 34q-2 12 13 32-30-3-49 1Q91 69 55 46q31 3 62-53z"/>
+    <path fill="#7e282b" opacity=".52" d="M127 3q-8 30-58 46 32 15 68-1-19 6-27 2 18-20 17-47zm21 4 2 52h10l-7-46z"/>
+    <path fill="#f78155" d="M110 4l67-1v7l-71 1z"/>
+    <path fill="none" stroke="#f5d8a3" opacity=".65" d="M147 5h12v6h-12zM69 48q42 17 81 8l36-1"/>
+    <g fill="#422e2a" stroke="#efce95" stroke-width=".9"><circle cx="158" cy="17" r="2.8"/><circle cx="159" cy="28" r="2.8"/><circle cx="160" cy="39" r="2.8"/><circle cx="161" cy="50" r="2.8"/></g>
+    <g stroke="#c5e2e6" fill="none" opacity=".75"><ellipse cx="194" cy="126" rx="86" ry="8"/><ellipse cx="194" cy="126" rx="57" ry="4"/></g>
+    <g fill="#b7e3eb" stroke="#ecfcff" stroke-width="1.35"><path d="M205 126Q237 120 258 107L246 119Q263 116 288 109L271 121 304 117 257 128zM176 127Q137 125 108 107L124 120 80 113 117 125 145 129z"/><circle cx="294" cy="103" r="2.4"/><circle cx="270" cy="106" r="2.1"/><circle cx="80" cy="105" r="1.7"/><circle cx="115" cy="100" r="1.8"/><circle cx="300" cy="110" r="1.3"/><circle cx="263" cy="99" r="1.2"/><circle cx="113" cy="117" r=".65"/><circle cx="148" cy="121" r=".65"/><circle cx="121" cy="124" r=".65"/><circle cx="224" cy="122" r=".65"/><circle cx="104" cy="119" r=".65"/><circle cx="111" cy="109" r=".65"/><circle cx="248" cy="116" r=".65"/><circle cx="138" cy="113" r=".65"/><circle cx="251" cy="110" r=".65"/><circle cx="242" cy="121" r=".65"/><circle cx="288" cy="116" r=".65"/><circle cx="250" cy="117" r=".65"/><circle cx="153" cy="122" r=".65"/><circle cx="130" cy="118" r=".65"/><circle cx="230" cy="124" r=".65"/><circle cx="111" cy="123" r=".65"/><circle cx="101" cy="114" r=".65"/><circle cx="105" cy="124" r=".65"/><circle cx="104" cy="118" r=".65"/></g>
+    <path fill="#e9faff" d="M111 126q38 2 52-3l16 3 16-3 20 2 18-3 28 4 9-1-16 3-38 1-18 2-34-3-20 2z"/>
+    </svg>
+    </div>
+    <div><b>B′</b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 155" class="splash" role="img" aria-label="蓝风衣，水花贴着路面散开">
+    <defs>
+     <linearGradient id="fog-B1" x2=".75" y2="1"><stop stop-color="#3c5962"/><stop offset=".66" stop-color="#96acac"/><stop offset="1" stop-color="#f4d7ac"/></linearGradient>
+     <linearGradient id="sky-B1" x2="0" y2="1"><stop stop-color="#8eaeaf"/><stop offset=".62" stop-color="#537781"/><stop offset="1" stop-color="#405965"/></linearGradient>
+     <linearGradient id="cloth-B1"><stop stop-color="#163e70"/><stop offset=".3" stop-color="#2562a8"/><stop offset=".57" stop-color="#5b9fe3"/><stop offset=".8" stop-color="#2562a8"/><stop offset="1" stop-color="#163e70"/></linearGradient>
+    </defs>
+    <path fill="url(#fog-B1)" d="M0 0H320V155H0Z"/>
+    <path fill="#223e4b" opacity=".16" d="M0 40h41v37h17v-49h50v72H0zm233 50v-33h14v-28h23v47h15v-56h35v80h-86z"/>
+    <g fill="#ffebc3" opacity=".62"><circle cx="52" cy="69" r="3"/><circle cx="66" cy="60" r="5"/><circle cx="30" cy="66" r="2"/><circle cx="228" cy="70" r="4"/><circle cx="247" cy="64" r="3"/><circle cx="268" cy="65" r="6"/><circle cx="289" cy="68" r="3"/></g>
+    <path fill="url(#sky-B1)" d="M0 91H320V155H0Z"/>
+    <path fill="#eefbff" opacity=".33" d="M8 96h68l-42 2zm210 0h92l-75 2zm-80 26h172l-121 3zm-98 15h61l-31 1zM11 107h253l-215 2z"/>
+    <path fill="#2562a8" opacity=".7" d="M87 155l26-4-42-3 72-2-39-2 100-3-47 4 31 4-32 1 29 5z"/>
+    <path fill="#142e3b" opacity=".5" d="M149 155l40-9-30-1 20-6-27-4 67-1-28 11 20 3-44 7z"/>
+    <path fill="#253746" d="M111 33l37 6-25 37-37 8-19-9 35-11z"/>
+    <path fill="#192d39" d="M100 62l4 19-32 3-15 15q-9 6-15 0l12-30 12-5 11 6z"/>
+    <path fill="#e5dac2" d="M42 97q2 2 9-1l8-10 8-12 2 7-11 18q-11 8-16 2z"/>
+    <path fill="#334954" d="M139 39l24-9 23 31 5 49-23 2-9-38z"/>
+    <path fill="#172e3a" d="M159 83l34-4-1 28q3 6 22 8 11 2 10 10h-59l2-15z"/>
+    <path fill="#f3e0bf" d="M165 122l59-2-1 6h-58z"/>
+    <path fill="url(#cloth-B1)" d="M117-7h59l4 34q-2 12 13 32-30-3-49 1Q91 69 55 46q31 3 62-53z"/>
+    <path fill="#163e70" opacity=".52" d="M127 3q-8 30-58 46 32 15 68-1-19 6-27 2 18-20 17-47zm21 4 2 52h10l-7-46z"/>
+    <path fill="#5b9fe3" d="M110 4l67-1v7l-71 1z"/>
+    <path fill="none" stroke="#f5d8a3" opacity=".65" d="M147 5h12v6h-12zM69 48q42 17 81 8l36-1"/>
+    <g fill="#422e2a" stroke="#efce95" stroke-width=".9"><circle cx="158" cy="17" r="2.8"/><circle cx="159" cy="28" r="2.8"/><circle cx="160" cy="39" r="2.8"/><circle cx="161" cy="50" r="2.8"/></g>
+    <g stroke="#c5e2e6" fill="none" opacity=".75"><ellipse cx="194" cy="126" rx="86" ry="8"/><ellipse cx="194" cy="126" rx="57" ry="4"/></g>
+    <g fill="#b7e3eb" stroke="#ecfcff" stroke-width="1.35"><path d="M205 126Q237 120 258 107L246 119Q263 116 288 109L271 121 304 117 257 128zM176 127Q137 125 108 107L124 120 80 113 117 125 145 129z"/><circle cx="294" cy="103" r="2.4"/><circle cx="270" cy="106" r="2.1"/><circle cx="80" cy="105" r="1.7"/><circle cx="115" cy="100" r="1.8"/><circle cx="300" cy="110" r="1.3"/><circle cx="263" cy="99" r="1.2"/><circle cx="113" cy="117" r=".65"/><circle cx="148" cy="121" r=".65"/><circle cx="121" cy="124" r=".65"/><circle cx="224" cy="122" r=".65"/><circle cx="104" cy="119" r=".65"/><circle cx="111" cy="109" r=".65"/><circle cx="248" cy="116" r=".65"/><circle cx="138" cy="113" r=".65"/><circle cx="251" cy="110" r=".65"/><circle cx="242" cy="121" r=".65"/><circle cx="288" cy="116" r=".65"/><circle cx="250" cy="117" r=".65"/><circle cx="153" cy="122" r=".65"/><circle cx="130" cy="118" r=".65"/><circle cx="230" cy="124" r=".65"/><circle cx="111" cy="123" r=".65"/><circle cx="101" cy="114" r=".65"/><circle cx="105" cy="124" r=".65"/><circle cx="104" cy="118" r=".65"/></g>
+    <path fill="#e9faff" d="M111 126q38 2 52-3l16 3 16-3 20 2 18-3 28 4 9-1-16 3-38 1-18 2-34-3-20 2z"/>
+    </svg>
+    </div>
+    </div><figcaption class="caption">实验设计示意图。每行只改风衣颜色和相应的倒影，保留各自的水花。</figcaption></figure>
+    <p>如果只把改过的代码 <var>S</var>′ 交给渲染器，两次输入一模一样。模型再大，也无从知道这一次我选的是哪朵水花。它得额外拿到某种能区分 A 和 B 的信息。上一版视频是最直接的选择，也可以保存生成它时的隐状态。</p>
+    <figure class="eq-row"><div><b>首稿</b><span><var>S</var> &nbsp;→&nbsp; <var>V</var></span></div><div><b>修改已选版本</b><span><var>(S, V, ΔS)</var> &nbsp;→&nbsp; <var>V</var>′</span></div></figure>
+    <p>这个区别让我重新理解了渲染器的任务。<strong>首稿里允许模型自由发挥的细节，一旦被人选中，就可能成为下一次生成的条件。</strong>如果能用几行代码把这些细节写全，我大概一开始就会把它们写进去。</p>
+    <p>固定随机种子值得先试。它能让修改前后的采样从同一份噪声出发，代价很低。但改了条件，去噪轨迹也会跟着变。要知道相同的噪声能保住多少东西，得把它当成一条基线实测。</p>
 
-      <h2 id="incremental">首稿里的随机细节，怎样成为下一轮的约束？</h2>
-      <p>写第一版代码时，我没有指定风衣上有几颗纽扣，也没规定每一滴水往哪儿飞。这些细节很难逐一描述，正适合交给扩散模型生成。这里我以 Diffusion Transformer（DiT）为例。可一旦我选中了这一版，下一轮修改就有了一个代码里找不到的条件。我要的是刚才那个镜头。</p>
-      <p>把场景记作 <em>S</em>，选中的视频记作 <em>V</em>，代码引起的场景变化记作 &Delta;<em>S</em>。首稿和后续修改就有了不同的输入。</p>
+    <h2 id="edits">改一行代码，到底该改哪些像素？</h2>
+    <p>假设我可以拿到完美的风衣蒙版。只重画蒙版里的像素，衣服变蓝了，水里的倒影还是红的。把整片水也圈起来，又给了模型重新画水花的机会。</p>
+    <p>同一滴水上，有两件事需要分别处理。它的位置和运动轨迹应该保留，表面反射的红光可能要变蓝。换一行代码，这个判断也会变。</p>
+    <div class="table-wrap"><table class="">
+    <thead><tr><th scope="col">代码改动</th><th scope="col">跟着改变</th><th scope="col">仍然保留</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">风衣改蓝</th><td>布料、倒影、反射光</td><td>纽扣数量、水滴轨迹</td></tr>
+    <tr><th scope="row">相机向右移</th><td>投影、遮挡、新露出的背景</td><td>三维运动、触水时刻</td></tr>
+    <tr><th scope="row">提前踩水</th><td>接触时刻、水花、涟漪</td><td>服装款式、远景建筑</td></tr>
+    </tbody></table></div>
+    <p>我想让模型学习的是<strong>一次修改会影响什么</strong>。有时候影响跨越很远的空间，有时候它会延续到后面几秒。物体分割能告诉我风衣在哪里，决定不了刚才那一滴水该怎么画。</p>
 
-      <figure class="eq-card" aria-label="首稿与增量修改的输入对比">
-        <div class="eq-box">
-          <span class="eq-label">首稿 · Drafting</span>
-          <div class="eq-math"><var>S</var><span class="arr">&longrightarrow;</span><var>V</var></div>
-        </div>
-        <div class="eq-box eq-box--refine">
-          <span class="eq-label">增量修改 · Refinement</span>
-          <div class="eq-math">(<var>S</var>, <var>V</var>, &Delta;<var>S</var>)<span class="arr">&longrightarrow;</span><var>V</var>&prime;</div>
-        </div>
-      </figure>
+    <h2 id="pairs">怎样构造训练样本？</h2>
+    <p>这里的难点在于，训练数据得允许同一段代码对应多条不同的原片。我会在 Blender 或 Unreal Engine 里先把一个镜头做细，再故意少给模型一些信息。完整场景里有水滴轨迹、布料褶皱和每颗纽扣。给模型的简化场景只保留机位、角色运动和粗略几何。这样，原片里就有一些仅靠代码无法还原、又能从上一版画面找到的细节。</p>
+    <p>以改色为例，先缓存水和布料的模拟结果，只替换材质，重新计算光照与反射。这给出一对视频。接着换一份水花模拟，沿用相同的简化场景和改色操作，再渲染一对。这样就有了图里的两行。训练时每次给一行，测试时把两行放在一起看。</p>
+    <p>如果把踩水时刻提前，原来的水花就不能直接复用了。要从接触前重新模拟受影响的部分。两种样本混在一起，才能检验模型有没有学会在该变的时候放弃历史。</p>
+    <p>这几步都能借鉴已有工作。<a href="https://arxiv.org/abs/2612.21694">UE-Edit</a> 用引擎渲染高一致性的视频编辑对，<a href="https://arxiv.org/abs/2612.10888">ProxyEditor</a> 用局部可执行的三维代理描述修改，<a href="https://arxiv.org/abs/2601.16296">Memory-V2V</a> 探索多轮编辑中的历史记忆。我尤其想保留上面那组<strong>代码完全相同、选中版本不同</strong>的配对，因为它能直接测出模型究竟有没有用到历史。</p>
 
-      <p>只给修改后的场景，模型能画出许多合理的蓝风衣。再给它上一版视频，才说得清我要保留哪一件。风衣变蓝，水里的倒影也该变蓝，水花飞过的轨迹却应当保留。靠一个圈住风衣的二维蒙版，很难表达这层关系。</p>
-      <p><a href="https://arxiv.org/abs/2612.21694" target="_blank" rel="noopener">UE-Edit</a> 已经用 Unreal Engine 构造了只修改指定属性的视频对。<a href="https://arxiv.org/abs/2612.10888" target="_blank" rel="noopener">ProxyEditor</a> 用代码描述局部的三维结构变化，<a href="https://arxiv.org/abs/2601.16296" target="_blank" rel="noopener">Memory-V2V</a> 则从历史结果里检索与当前修改有关的内容。</p>
-      <p>我会用 Blender 或 Unreal Engine 生成训练样本。复用同一场景中不受影响的资产和模拟结果，每次只改一个变量，例如机位、材质、光照、人物动作或踩水时刻。每组样本都保留修改前后的场景和视频，让模型学会哪些变化应该随这次修改一起发生。</p>
-      <p>我会用同一段场景代码生成两版视频，让水花的形状各不相同。然后给它们完全相同的改色指令。<strong>两件风衣都应该变蓝，两版水花却应该各自保留原样。</strong></p>
+    <h2 id="test">两个很容易骗过评测的模型</h2>
+    <p>第一个模型原样复制输入。背景、水花和人物一丝不差，但风衣还是红的。第二个模型重新生成一条漂亮的蓝风衣视频。它听懂了指令，却把我挑中的那条片子丢了。</p>
+    <p>所以我会先检查指定的变化有没有发生，再检查保留了什么。改色要看风衣和倒影。水花可以投影出几条可见水滴轨迹，比较位置和触水时刻。在 A 和 B 两个候选里，改完的 A 应该更接近原来的 A，B 也一样。还要限制绝对误差，免得两版都画偏了，相对距离却还排得对。</p>
+    <p>接下来只交换输入里的旧视频，其他条件连同初始噪声保持不动。<strong>如果水花没有跟着交换，模型很可能忽略了我给它的上一版。</strong>反过来，修改接触时刻后，若水花仍然准点出现在旧时间，它又太依赖上一版了。</p>
+    <p>最后连续改几次。改色，移机位，提早落脚，再撤销最后一步。检查撤销后能不能回到第二步的版本。每轮都把模型自己的输出传给下一轮，第一轮看不出来的小偏差，到第五轮可能已经认不出原片了。</p>
 
-      <h2 id="cadence">每秒输出 60 帧，需要每秒规划 60 次吗？</h2>
-      <p>我希望 DiT 还能帮 Visual Coding 少做几次规划。比如女孩跑过积水，程序决定她往哪儿跑、哪只脚在什么时候触水。两次规划之间，衣角怎么摆、雨水怎么沿着布料往下滑，可以交给渲染器。</p>
-      <p>假设规划器以 <strong>5 Hz</strong> 更新，每 200 毫秒给出一段运动计划。渲染器以 <strong>60 fps</strong> 输出，一段计划覆盖 12 帧。如果鞋底在第 100 毫秒触水，水花就该从第 7 帧开始出现。</p>
+    <p>我还想知道，给的参考越充分，小模型能否追上大模型。可以给同系列的 5B 和 14B 模型逐步加上原片、相机轨迹和可见性信息，按新露出的表面占比分组。两者都改对了，且可复用区域越大、画质差距越小，才支持这个猜想。</p>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>时间</th>
-              <th>规划器与场景程序</th>
-              <th>渲染器</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>0 毫秒</td>
-              <td>给出未来 200 毫秒的轨迹和触水时刻</td>
-              <td>开始输出这一步的画面</td>
-            </tr>
-            <tr>
-              <td>100 毫秒</td>
-              <td>场景程序触发接触事件</td>
-              <td>鞋底触水，水花开始溅起</td>
-            </tr>
-            <tr>
-              <td>200 毫秒</td>
-              <td>下一段计划生效</td>
-              <td>接着上一段的运动继续生成</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <h2 id="cadence">渲染器还能让规划器少工作几次吗？</h2>
+    <p>到这里为止，我一直在讨论相邻两个版本。视频里还有一对相邻的东西，前一帧和后一帧。程序真的需要逐帧告诉 DiT 发生了什么吗？</p>
+    <p><a href="https://arxiv.org/abs/2612.11880">EdenLive</a> 已经展示过一种分工。上游程序维护世界状态，持续输出简化的参考视频，生成模型负责画出细节。这给了我一条很好的对照。假如我只给稀疏的动作和事件，能不能少算一些中间状态，甚至省掉部分参考帧？</p>
+    <p>举个假设的预算。规划器以 5 Hz 更新，渲染器以 60 fps 显示，一段 200 毫秒的计划对应 12 帧。脚在第 100 毫秒碰到水面，前后两个姿态都对，也可能把踩水时刻猜错。我会把触水时间单独传给模型。</p>
+    <figure><div class="tick-labels"><span>0 ms</span><span>100 ms</span><span>200 ms</span></div><div class="ticks"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i></div><figcaption class="caption">假设从 0 毫秒开始显示第 1 帧。第 7 帧触水，第 13 帧开始执行下一段计划。</figcaption></figure>
+    <p>离线渲染可以给它两端的姿态，做带事件约束的插帧。实时生成时，下一次规划还没出来，只能根据已有轨迹向前推一小段。如果此时人让女孩停在水坑前，之前预想的水花就得取消。</p>
+    <p>这里很容易把三笔账混在一起。LLM 少做了几次决策，场景程序少算了几张白模，DiT 少做了几次前向计算。三者可以独立变化。即便 LLM 一秒只规划一次，程序仍然可能画足 60 张参考帧。</p>
 
-      <p><strong>前后两帧已知时，可以插帧。</strong>做离线视频时，我可以提前给出鞋底落下前和抬起后的姿态，让 DiT 补全中间的动作。单看首尾很难推断鞋底何时碰到水面，所以我还会给出触水的时间戳。</p>
-      <p><strong>下一帧还没确定时，可以短时外推。</strong>实时交互时，用户下一秒会不会让女孩停下，渲染器无从得知。它可以根据已有画面和当前计划往前生成一小段。新指令到来时，接着最后一帧已显示的画面调整动作。女孩突然停住，衣角还应该顺着惯性往前摆。</p>
-      <p>我会用同一段视频训练这两种能力。随机改变相邻规划点的间隔，有时给出前后两个关键帧，有时遮住未来，只保留历史画面和当时已知的计划。我想测的是，<strong>两次规划最多能隔多久，画面仍然连贯，动作也能准时发生？</strong></p>
-
-      <h3>谁来打断正在生成的画面？</h3>
-      <p>规划器和渲染器可以异步工作，采用全双工通信。规划器随时下发轨迹和事件，渲染端持续回报已显示到哪一帧、哪些帧还能替换。Visual Terminal 可以在关键事件附近抽查，例如检查鞋底触水时水花是否出现。</p>
-      <p>即使稳定输出 60 fps，如果系统只在下一轮规划时响应「停下」，用户也可能先等近 200 毫秒。我会让匀速跟拍沿用已有计划，急停和转向则随时打断。5 Hz 是个实验起点，最终要看每秒需要几次规划，以及用户发出指令后多久能看到变化。</p>
-      <p>少做规划也未必能少画白模。如果 DiT 逐帧依赖白模，程序仍要每秒画 60 张。让它直接从稀疏的关键帧、轨迹和事件中补全运动，才有机会省下这部分开销。</p>
-
-      <h2 id="few-step">少做几次规划，每次渲染也要少算几步</h2>
-      <p>规划器每 200 毫秒才更新一次，渲染器却得持续交付画面。作为一个要被反复调用的工具，DiT 每次要算多少步，直接影响它能否跟上播放速度。</p>
-      <p>以每次生成 4 帧为例，要保持 60 fps，平均每 66.7 毫秒就得交付一段。假设单路串行推理，每段做 4 次前向计算，即使忽略解码开销，每次也只有约 16.7 毫秒。</p>
-      <p>我尤其看好<strong>从头训练少步生成模型</strong>的路线。<a href="https://arxiv.org/abs/2512.02012" target="_blank" rel="noopener">iMF</a> 在图像上实现了从头训练的单步生成，<a href="https://arxiv.org/abs/2603.27086" target="_blank" rel="noopener">EFlow</a> 也在视频上探索了少步训练。我想把每段的前向计算次数固定在 1、2 或 4 次，再扩大训练数据和算力。动作能否更准，修改能否更稳定？在相同的误差容限下，模型能否多往前推几帧，让规划器晚一点再介入？</p>
-
-      <h3>外部信息越充分，DiT 可以做得越小吗？</h3>
-      <p>机位右移 5 厘米，能沿用上一版的大部分画面。镜头绕到女孩身后，就要画出此前从未出现过的风衣背面。同样只改一行代码，留给模型推断的内容相差很大。</p>
-      <p>我的猜想是，外部信息越充分，扩大模型带来的收益就越小。可以固定训练数据、分辨率和采样预算，给同系列的 5B 和 14B 两个模型逐步增加条件。</p>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>给渲染器的条件</th>
-              <th>想知道什么</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>修改后的场景</td>
-              <td>仅靠新场景，能多准确地执行修改？</td>
-            </tr>
-            <tr>
-              <td>再给上一版视频</td>
-              <td>历史画面能帮它保留多少原有细节？</td>
-            </tr>
-            <tr>
-              <td>再给改动的对象、属性和时间段</td>
-              <td>明确指出改了哪里，能否减少误改？</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p>按新画面中首次露出的表面占比分组。两种模型都能完成修改时，如果可复用的内容越多，两者的画质差距越小，才支持这个猜想。两者一起变好，差距却没缩小，只能说明外部信息有用。</p>
-
-      <h3>保住了水花，省下了计算吗？</h3>
-      <p>我会连续改颜色、换机位、调整落脚时间，再撤销最后一步。逐轮检查修改是否到位、已经确认的细节是否保留。即使水花一模一样，模型也可能把整段视频重算了一遍。要比较总耗时，还得把规划、渲染、缓存读写、作废的帧和重试都算进去。</p>
-      <p>当我已经满意画面中的 99%，只想改剩下的 1% 时，我关心两个问题。<strong>上一版的水花还在吗？这一次，我又花了多少时间重新生成它？</strong></p>
-
-      <footer>
-        <div class="footer-nav">
-          <a href="index_zh.html#blog">&larr; 返回博客</a>
-          <a href="visual-coding_zh.html">上一篇：Visual Coding 需要自己的语言和终端</a>
-        </div>
-        <a href="#top">回到顶部 &uarr;</a>
-      </footer>
-    </article>
+    <h2 id="few-step">快到什么程度才有用？</h2>
+    <p>假设每次生成 4 帧，要持续播放 60 fps，平均每 66.7 毫秒就要交一段。若串行做 4 步采样，连解码和传输都暂时忽略，每步也只有约 16.7 毫秒。这个数限制的是吞吐量。提前算好两秒视频也能播得很流畅，但我喊停之后，队列里还剩下两秒旧动作。</p>
+    <p>这也是我关注原生少步训练的原因。<a href="https://arxiv.org/abs/2512.02012">iMF</a> 在图像上研究从头训练单步生成器，<a href="https://arxiv.org/abs/2603.27086">EFlow</a> 把少步训练推进到视频。我想在相同的显示延迟预算里比较 1、2、4 步，记录指令到首个正确画面的延迟、错过的接触事件，以及改主意时丢弃了多少帧。</p>
+    <p>还有一笔账最容易漏掉。即使蓝风衣上的纽扣一颗没少，模型也可能把每个像素都重新算了一遍。可以在画质和修改精度相当时，对比整段重算与复用历史特征的耗时，把定位变化、读写缓存、处理新露出的区域也算进去。小幅改色和绕到人物背后，值得分别报告。</p>
+    <p>以上是我想做的实验。要是只能先做一个，我会选交换 A、B 两版水花。这个实验很便宜，失败了也很有用。在谈怎样少算之前，我得先确认渲染器分得清<strong>我要改的是哪一条片子</strong>。</p>
+    <footer class="related">
+      <div class="series"><a href="index_zh.html#blog">&larr; 返回博客</a><a href="#top">回到顶部 &uarr;</a></div>
+      <nav aria-label="Visual Coding 系列"><ol>
+        <li><a href="visual-coding_zh.html">Visual Coding 需要自己的语言和终端</a></li>
+        <li aria-current="page">Visual Coding 需要什么样的 Diffusion Model？</li>
+        <li><a href="full-duplex_zh.html">全双工如何改变视觉创作？</a></li>
+      </ol></nav>
+    </footer>
+  </article>
   </main>
 </body>
 </html>

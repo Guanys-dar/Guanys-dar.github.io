@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>What Kind of Diffusion Model Does Visual Coding Need? — Yuanshen Guan</title>
-  <meta name="description" content="Once diffusion renders the final pixels, can visuals stay as editable as code? Three hypotheses: incremental rendering, low-frequency planning with high-frequency generation, and native few-step DiTs.">
+  <meta name="description" content="I only changed the coat from red to blue. Why do I have to pick the splash again? Two takes of the same scene give us a test for an incremental renderer.">
   <meta name="author" content="Yuanshen Guan">
   <meta name="theme-color" content="#174f46">
   <meta property="og:type" content="article">
   <meta property="og:title" content="What Kind of Diffusion Model Does Visual Coding Need?">
-  <meta property="og:description" content="Three research hypotheses for diffusion renderers in Visual Coding: incremental refinement, low-frequency planning with high-frequency generation, and native few-step DiTs.">
+  <meta property="og:description" content="I only changed the coat from red to blue. Why do I have to pick the splash again? Two takes of the same scene give us a test for an incremental renderer.">
   <meta property="og:url" content="https://guanys-dar.github.io/visual-coding-diffusion.html">
   <meta property="og:image" content="https://guanys-dar.github.io/images/thumbnails/visual-coding-diffusion-cover.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -22,132 +22,25 @@
   <link rel="stylesheet" href="stylesheet.css?v=20261211-1">
   <script src="analytics-config.js?v=20261208-1" defer></script>
   <script src="site.js?v=20261209-4" defer></script>
-  <style>
-    .essay {max-width:1024px; margin:auto; padding:52px 28px 60px; --green:#166458; --violet:#6252a1;}
-    .essay :is(header,p,h2,h3,footer,figure,.table-wrap) {max-width:730px; margin-inline:auto;}
-    .byline, .essay footer {color:var(--muted); font-size:14px;}
-    .essay h1, .essay h2 {font-family:var(--serif); line-height:1.3; text-wrap:balance; letter-spacing:-.018em;}
-    .essay h1 {font-size:clamp(30px,4.2vw,44px); margin:14px 0 22px;}
-    .essay h2 {font-size:clamp(23px,3.3vw,28px); margin-block:40px 14px;}
-    .essay h3 {font-size:20px; line-height:1.4; letter-spacing:-.014em; color:var(--ink); margin-block:30px 10px;}
-    .essay p {margin-block:13px; font-size:18px; line-height:1.78; color:var(--ink-soft);}
-    .essay strong {color:var(--ink); font-weight:650;}
-    .essay p a {text-decoration:underline; text-decoration-color:#94afa6; text-underline-offset:4px;}
-    .essay p a:hover {color:var(--accent-hover);}
-
-    /* Equation comparison figure */
-    .eq-card {
-      margin:24px auto 26px;
-      padding:20px 24px;
-      background:var(--surface);
-      border:1px solid var(--line);
-      border-radius:12px;
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:16px;
+  <link rel="stylesheet" href="visual-coding.css?v=20261219-1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "What Kind of Diffusion Model Does Visual Coding Need?",
+    "url": "https://guanys-dar.github.io/visual-coding-diffusion.html",
+    "description": "I only changed the coat from red to blue. Why do I have to pick the splash again? Two takes of the same scene give us a test for an incremental renderer.",
+    "inLanguage": "en",
+    "image": "https://guanys-dar.github.io/images/thumbnails/visual-coding-diffusion-cover.png",
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-19",
+    "author": {
+      "@type": "Person",
+      "name": "Yuanshen Guan",
+      "url": "https://guanys-dar.github.io/"
     }
-    .eq-box {
-      padding:14px 16px;
-      border-radius:9px;
-      background:#f4f8f6;
-      border:1px solid var(--line-soft);
-      display:flex;
-      flex-direction:column;
-      gap:8px;
-    }
-    .eq-box--refine {
-      background:#f5f3fb;
-      border-color:#e2ddf2;
-    }
-    .eq-label {
-      font-size:12px;
-      font-weight:700;
-      letter-spacing:.06em;
-      text-transform:uppercase;
-      color:var(--green);
-    }
-    .eq-box--refine .eq-label {color:var(--violet);}
-    .eq-math {
-      font-family:Georgia, 'Times New Roman', serif;
-      font-size:21px;
-      line-height:1.3;
-      color:var(--ink);
-      letter-spacing:.01em;
-    }
-    .eq-math var {font-style:italic;}
-    .eq-math .arr {
-      display:inline-block;
-      margin:0 8px;
-      color:var(--muted);
-      font-style:normal;
-    }
-
-    /* Clean editorial tables */
-    .table-wrap {
-      margin:22px auto 26px;
-      overflow-x:auto;
-      border:1px solid var(--line);
-      border-radius:10px;
-      background:var(--surface);
-    }
-    .essay table {
-      width:100%;
-      border-collapse:collapse;
-      font-size:15px;
-      line-height:1.62;
-      text-align:left;
-    }
-    .essay th {
-      background:#f3f7f4;
-      color:var(--ink);
-      font-weight:650;
-      padding:11px 15px;
-      border-bottom:1px solid var(--line);
-      white-space:nowrap;
-    }
-    .essay td {
-      padding:11px 15px;
-      color:var(--ink-soft);
-      border-top:1px solid var(--line-soft);
-      vertical-align:top;
-    }
-    .essay tbody tr:first-child td {border-top:none;}
-    .essay td:first-child {
-      color:var(--ink);
-      font-weight:600;
-      white-space:nowrap;
-    }
-
-    .essay footer {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      flex-wrap:wrap;
-      gap:12px;
-      border-top:1px solid var(--line);
-      margin-top:42px;
-      padding-top:19px;
-    }
-    .footer-nav {
-      display:flex;
-      flex-wrap:wrap;
-      gap:18px;
-    }
-
-    @media (max-width:740px) {
-      .essay {padding:30px 20px 38px;}
-      .essay p {font-size:16px;}
-      .eq-card {grid-template-columns:1fr; padding:16px;}
-      .eq-math {font-size:19px;}
-      .essay table {font-size:14px;}
-      .essay th, .essay td {padding:9px 12px;}
-      .essay td:first-child {white-space:normal;}
-    }
-    @media print {
-      .site-header, .essay footer {display:none;}
-      .eq-card, .table-wrap {break-inside:avoid;}
-    }
-  </style>
+  }
+  </script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -161,127 +54,188 @@
     </nav>
   </div>
   <main id="main">
-    <article class="essay">
-      <header>
-        <div class="byline"><a href="index.html">Yuanshen Guan</a> &nbsp;·&nbsp; <time datetime="2026-12-17">December 17, 2026</time></div>
-        <h1>What Kind of Diffusion Model Does Visual Coding Need?</h1>
-      </header>
+  <article class="essay">
+    <header>
+      <div class="byline"><a href="index.html">Yuanshen Guan</a><span>·</span><time datetime="2026-12-17">December 17, 2026</time><span>·</span><time datetime="2026-12-19">Revised Dec 19</time></div>
+      <h1>What Kind of Diffusion Model Does Visual Coding Need?</h1>
+    </header>
+    <p>A girl in a red trench coat runs through a puddle. As her shoe hits the water, a few drops catch the hem of her coat. I’ve gone through several takes to find this one. All I want now is a blue coat.</p>
+    <p>I change one line of code. The coat turns blue. Four buttons become three, and the splash takes a different shape.</p>
+    <p>This is a thought experiment for a diffusion renderer. Both clips might look great. But I only changed the color. <strong>Why do I have to pick the splash all over again?</strong></p>
 
-      <p>Picture a shot. A girl in a red trench coat runs through a puddle. The camera tracks her cleanly, and the instant her sole hits the water, a splash catches the hem of her coat. I am already happy with the clip—I only want to change the coat to blue.</p>
-      <p>I change one line of code, and the coat turns blue. Yet four buttons turn into three, and the splash takes a different shape.</p>
-      <p>Both takes look good. Still, I only changed the color—<strong>why do I have to pick the splash all over again?</strong></p>
-      <p>In my <a href="visual-coding.html">previous note</a>, I split visual creation into Drafting and Refinement. Even if Visual Coding already controls the scene, camera, and motion accurately, handing final rendering to a diffusion model raises a practical question: can the image remain as easy to edit as the code?</p>
+    <h2 id="incremental">One program, two correct answers</h2>
+    <p>In my <a href="visual-coding.html">last post</a> I wanted to put camera work and actions into a program. The program decides when the shoe hits the water. A Diffusion Transformer (DiT) fills in the path of each droplet. That division of labor makes sense to me until I try to make a second draft.</p>
+    <p>Suppose I render the same scene program <var>S</var> twice. In take A, a single drop flies unusually high. In take B, the splash spreads low across the pavement. I select each take in turn and apply the very same color edit Δ<var>S</var>.</p>
+    <figure><div class="fig-head"><span>Selected take</span><span>Same color edit</span></div><div class="splash-grid"><div><b>A</b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 155" class="splash" role="img" aria-label="Red coat, one high droplet">
+    <defs>
+     <linearGradient id="fog-A0" x2=".75" y2="1"><stop stop-color="#3c5962"/><stop offset=".66" stop-color="#96acac"/><stop offset="1" stop-color="#f4d7ac"/></linearGradient>
+     <linearGradient id="sky-A0" x2="0" y2="1"><stop stop-color="#8eaeaf"/><stop offset=".62" stop-color="#537781"/><stop offset="1" stop-color="#405965"/></linearGradient>
+     <linearGradient id="cloth-A0"><stop stop-color="#7e282b"/><stop offset=".3" stop-color="#ce4937"/><stop offset=".57" stop-color="#f78155"/><stop offset=".8" stop-color="#ce4937"/><stop offset="1" stop-color="#7e282b"/></linearGradient>
+    </defs>
+    <path fill="url(#fog-A0)" d="M0 0H320V155H0Z"/>
+    <path fill="#223e4b" opacity=".16" d="M0 40h41v37h17v-49h50v72H0zm233 50v-33h14v-28h23v47h15v-56h35v80h-86z"/>
+    <g fill="#ffebc3" opacity=".62"><circle cx="52" cy="69" r="3"/><circle cx="66" cy="60" r="5"/><circle cx="30" cy="66" r="2"/><circle cx="228" cy="70" r="4"/><circle cx="247" cy="64" r="3"/><circle cx="268" cy="65" r="6"/><circle cx="289" cy="68" r="3"/></g>
+    <path fill="url(#sky-A0)" d="M0 91H320V155H0Z"/>
+    <path fill="#eefbff" opacity=".33" d="M8 96h68l-42 2zm210 0h92l-75 2zm-80 26h172l-121 3zm-98 15h61l-31 1zM11 107h253l-215 2z"/>
+    <path fill="#ce4937" opacity=".7" d="M87 155l26-4-42-3 72-2-39-2 100-3-47 4 31 4-32 1 29 5z"/>
+    <path fill="#142e3b" opacity=".5" d="M149 155l40-9-30-1 20-6-27-4 67-1-28 11 20 3-44 7z"/>
+    <path fill="#253746" d="M111 33l37 6-25 37-37 8-19-9 35-11z"/>
+    <path fill="#192d39" d="M100 62l4 19-32 3-15 15q-9 6-15 0l12-30 12-5 11 6z"/>
+    <path fill="#e5dac2" d="M42 97q2 2 9-1l8-10 8-12 2 7-11 18q-11 8-16 2z"/>
+    <path fill="#334954" d="M139 39l24-9 23 31 5 49-23 2-9-38z"/>
+    <path fill="#172e3a" d="M159 83l34-4-1 28q3 6 22 8 11 2 10 10h-59l2-15z"/>
+    <path fill="#f3e0bf" d="M165 122l59-2-1 6h-58z"/>
+    <path fill="url(#cloth-A0)" d="M117-7h59l4 34q-2 12 13 32-30-3-49 1Q91 69 55 46q31 3 62-53z"/>
+    <path fill="#7e282b" opacity=".52" d="M127 3q-8 30-58 46 32 15 68-1-19 6-27 2 18-20 17-47zm21 4 2 52h10l-7-46z"/>
+    <path fill="#f78155" d="M110 4l67-1v7l-71 1z"/>
+    <path fill="none" stroke="#f5d8a3" opacity=".65" d="M147 5h12v6h-12zM69 48q42 17 81 8l36-1"/>
+    <g fill="#422e2a" stroke="#efce95" stroke-width=".9"><circle cx="158" cy="17" r="2.8"/><circle cx="159" cy="28" r="2.8"/><circle cx="160" cy="39" r="2.8"/><circle cx="161" cy="50" r="2.8"/></g>
+    <g stroke="#c5e2e6" fill="none" opacity=".75"><ellipse cx="194" cy="126" rx="86" ry="8"/><ellipse cx="194" cy="126" rx="57" ry="4"/></g>
+    <g fill="#b7e3eb" stroke="#ecfcff" stroke-width="1.35"><path d="M210 126Q244 117 251 73Q251 108 238 117L263 105 244 123 274 119 253 127zM176 126Q139 125 121 96L137 119 109 113 142 127z"/><circle cx="252" cy="43" r="3.2"/><circle cx="257" cy="65" r="2.1"/><circle cx="248" cy="60" r="1.4"/><circle cx="117" cy="88" r="2.5"/><circle cx="231" cy="89" r="1.6"/><circle cx="263" cy="97" r="2.1"/><circle cx="267" cy="82" r="1.5"/><circle cx="242" cy="101" r=".65"/><circle cx="129" cy="110" r=".65"/><circle cx="296" cy="92" r=".65"/><circle cx="143" cy="109" r=".65"/><circle cx="236" cy="109" r=".65"/><circle cx="124" cy="98" r=".65"/><circle cx="250" cy="117" r=".65"/><circle cx="297" cy="121" r=".65"/><circle cx="141" cy="98" r=".65"/><circle cx="291" cy="104" r=".65"/><circle cx="128" cy="96" r=".65"/><circle cx="136" cy="117" r=".65"/><circle cx="288" cy="115" r=".65"/><circle cx="119" cy="101" r=".65"/><circle cx="114" cy="121" r=".65"/><circle cx="154" cy="123" r=".65"/><circle cx="299" cy="112" r=".65"/><circle cx="256" cy="91" r=".65"/><circle cx="271" cy="105" r=".65"/></g>
+    <path fill="#e9faff" d="M111 126q38 2 52-3l16 3 16-3 20 2 18-3 28 4 9-1-16 3-38 1-18 2-34-3-20 2z"/>
+    </svg>
+    </div>
+    <div><b>A′</b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 155" class="splash" role="img" aria-label="Blue coat, one high droplet">
+    <defs>
+     <linearGradient id="fog-A1" x2=".75" y2="1"><stop stop-color="#3c5962"/><stop offset=".66" stop-color="#96acac"/><stop offset="1" stop-color="#f4d7ac"/></linearGradient>
+     <linearGradient id="sky-A1" x2="0" y2="1"><stop stop-color="#8eaeaf"/><stop offset=".62" stop-color="#537781"/><stop offset="1" stop-color="#405965"/></linearGradient>
+     <linearGradient id="cloth-A1"><stop stop-color="#163e70"/><stop offset=".3" stop-color="#2562a8"/><stop offset=".57" stop-color="#5b9fe3"/><stop offset=".8" stop-color="#2562a8"/><stop offset="1" stop-color="#163e70"/></linearGradient>
+    </defs>
+    <path fill="url(#fog-A1)" d="M0 0H320V155H0Z"/>
+    <path fill="#223e4b" opacity=".16" d="M0 40h41v37h17v-49h50v72H0zm233 50v-33h14v-28h23v47h15v-56h35v80h-86z"/>
+    <g fill="#ffebc3" opacity=".62"><circle cx="52" cy="69" r="3"/><circle cx="66" cy="60" r="5"/><circle cx="30" cy="66" r="2"/><circle cx="228" cy="70" r="4"/><circle cx="247" cy="64" r="3"/><circle cx="268" cy="65" r="6"/><circle cx="289" cy="68" r="3"/></g>
+    <path fill="url(#sky-A1)" d="M0 91H320V155H0Z"/>
+    <path fill="#eefbff" opacity=".33" d="M8 96h68l-42 2zm210 0h92l-75 2zm-80 26h172l-121 3zm-98 15h61l-31 1zM11 107h253l-215 2z"/>
+    <path fill="#2562a8" opacity=".7" d="M87 155l26-4-42-3 72-2-39-2 100-3-47 4 31 4-32 1 29 5z"/>
+    <path fill="#142e3b" opacity=".5" d="M149 155l40-9-30-1 20-6-27-4 67-1-28 11 20 3-44 7z"/>
+    <path fill="#253746" d="M111 33l37 6-25 37-37 8-19-9 35-11z"/>
+    <path fill="#192d39" d="M100 62l4 19-32 3-15 15q-9 6-15 0l12-30 12-5 11 6z"/>
+    <path fill="#e5dac2" d="M42 97q2 2 9-1l8-10 8-12 2 7-11 18q-11 8-16 2z"/>
+    <path fill="#334954" d="M139 39l24-9 23 31 5 49-23 2-9-38z"/>
+    <path fill="#172e3a" d="M159 83l34-4-1 28q3 6 22 8 11 2 10 10h-59l2-15z"/>
+    <path fill="#f3e0bf" d="M165 122l59-2-1 6h-58z"/>
+    <path fill="url(#cloth-A1)" d="M117-7h59l4 34q-2 12 13 32-30-3-49 1Q91 69 55 46q31 3 62-53z"/>
+    <path fill="#163e70" opacity=".52" d="M127 3q-8 30-58 46 32 15 68-1-19 6-27 2 18-20 17-47zm21 4 2 52h10l-7-46z"/>
+    <path fill="#5b9fe3" d="M110 4l67-1v7l-71 1z"/>
+    <path fill="none" stroke="#f5d8a3" opacity=".65" d="M147 5h12v6h-12zM69 48q42 17 81 8l36-1"/>
+    <g fill="#422e2a" stroke="#efce95" stroke-width=".9"><circle cx="158" cy="17" r="2.8"/><circle cx="159" cy="28" r="2.8"/><circle cx="160" cy="39" r="2.8"/><circle cx="161" cy="50" r="2.8"/></g>
+    <g stroke="#c5e2e6" fill="none" opacity=".75"><ellipse cx="194" cy="126" rx="86" ry="8"/><ellipse cx="194" cy="126" rx="57" ry="4"/></g>
+    <g fill="#b7e3eb" stroke="#ecfcff" stroke-width="1.35"><path d="M210 126Q244 117 251 73Q251 108 238 117L263 105 244 123 274 119 253 127zM176 126Q139 125 121 96L137 119 109 113 142 127z"/><circle cx="252" cy="43" r="3.2"/><circle cx="257" cy="65" r="2.1"/><circle cx="248" cy="60" r="1.4"/><circle cx="117" cy="88" r="2.5"/><circle cx="231" cy="89" r="1.6"/><circle cx="263" cy="97" r="2.1"/><circle cx="267" cy="82" r="1.5"/><circle cx="242" cy="101" r=".65"/><circle cx="129" cy="110" r=".65"/><circle cx="296" cy="92" r=".65"/><circle cx="143" cy="109" r=".65"/><circle cx="236" cy="109" r=".65"/><circle cx="124" cy="98" r=".65"/><circle cx="250" cy="117" r=".65"/><circle cx="297" cy="121" r=".65"/><circle cx="141" cy="98" r=".65"/><circle cx="291" cy="104" r=".65"/><circle cx="128" cy="96" r=".65"/><circle cx="136" cy="117" r=".65"/><circle cx="288" cy="115" r=".65"/><circle cx="119" cy="101" r=".65"/><circle cx="114" cy="121" r=".65"/><circle cx="154" cy="123" r=".65"/><circle cx="299" cy="112" r=".65"/><circle cx="256" cy="91" r=".65"/><circle cx="271" cy="105" r=".65"/></g>
+    <path fill="#e9faff" d="M111 126q38 2 52-3l16 3 16-3 20 2 18-3 28 4 9-1-16 3-38 1-18 2-34-3-20 2z"/>
+    </svg>
+    </div>
+    <div><b>B</b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 155" class="splash" role="img" aria-label="Red coat, a low splash">
+    <defs>
+     <linearGradient id="fog-B0" x2=".75" y2="1"><stop stop-color="#3c5962"/><stop offset=".66" stop-color="#96acac"/><stop offset="1" stop-color="#f4d7ac"/></linearGradient>
+     <linearGradient id="sky-B0" x2="0" y2="1"><stop stop-color="#8eaeaf"/><stop offset=".62" stop-color="#537781"/><stop offset="1" stop-color="#405965"/></linearGradient>
+     <linearGradient id="cloth-B0"><stop stop-color="#7e282b"/><stop offset=".3" stop-color="#ce4937"/><stop offset=".57" stop-color="#f78155"/><stop offset=".8" stop-color="#ce4937"/><stop offset="1" stop-color="#7e282b"/></linearGradient>
+    </defs>
+    <path fill="url(#fog-B0)" d="M0 0H320V155H0Z"/>
+    <path fill="#223e4b" opacity=".16" d="M0 40h41v37h17v-49h50v72H0zm233 50v-33h14v-28h23v47h15v-56h35v80h-86z"/>
+    <g fill="#ffebc3" opacity=".62"><circle cx="52" cy="69" r="3"/><circle cx="66" cy="60" r="5"/><circle cx="30" cy="66" r="2"/><circle cx="228" cy="70" r="4"/><circle cx="247" cy="64" r="3"/><circle cx="268" cy="65" r="6"/><circle cx="289" cy="68" r="3"/></g>
+    <path fill="url(#sky-B0)" d="M0 91H320V155H0Z"/>
+    <path fill="#eefbff" opacity=".33" d="M8 96h68l-42 2zm210 0h92l-75 2zm-80 26h172l-121 3zm-98 15h61l-31 1zM11 107h253l-215 2z"/>
+    <path fill="#ce4937" opacity=".7" d="M87 155l26-4-42-3 72-2-39-2 100-3-47 4 31 4-32 1 29 5z"/>
+    <path fill="#142e3b" opacity=".5" d="M149 155l40-9-30-1 20-6-27-4 67-1-28 11 20 3-44 7z"/>
+    <path fill="#253746" d="M111 33l37 6-25 37-37 8-19-9 35-11z"/>
+    <path fill="#192d39" d="M100 62l4 19-32 3-15 15q-9 6-15 0l12-30 12-5 11 6z"/>
+    <path fill="#e5dac2" d="M42 97q2 2 9-1l8-10 8-12 2 7-11 18q-11 8-16 2z"/>
+    <path fill="#334954" d="M139 39l24-9 23 31 5 49-23 2-9-38z"/>
+    <path fill="#172e3a" d="M159 83l34-4-1 28q3 6 22 8 11 2 10 10h-59l2-15z"/>
+    <path fill="#f3e0bf" d="M165 122l59-2-1 6h-58z"/>
+    <path fill="url(#cloth-B0)" d="M117-7h59l4 34q-2 12 13 32-30-3-49 1Q91 69 55 46q31 3 62-53z"/>
+    <path fill="#7e282b" opacity=".52" d="M127 3q-8 30-58 46 32 15 68-1-19 6-27 2 18-20 17-47zm21 4 2 52h10l-7-46z"/>
+    <path fill="#f78155" d="M110 4l67-1v7l-71 1z"/>
+    <path fill="none" stroke="#f5d8a3" opacity=".65" d="M147 5h12v6h-12zM69 48q42 17 81 8l36-1"/>
+    <g fill="#422e2a" stroke="#efce95" stroke-width=".9"><circle cx="158" cy="17" r="2.8"/><circle cx="159" cy="28" r="2.8"/><circle cx="160" cy="39" r="2.8"/><circle cx="161" cy="50" r="2.8"/></g>
+    <g stroke="#c5e2e6" fill="none" opacity=".75"><ellipse cx="194" cy="126" rx="86" ry="8"/><ellipse cx="194" cy="126" rx="57" ry="4"/></g>
+    <g fill="#b7e3eb" stroke="#ecfcff" stroke-width="1.35"><path d="M205 126Q237 120 258 107L246 119Q263 116 288 109L271 121 304 117 257 128zM176 127Q137 125 108 107L124 120 80 113 117 125 145 129z"/><circle cx="294" cy="103" r="2.4"/><circle cx="270" cy="106" r="2.1"/><circle cx="80" cy="105" r="1.7"/><circle cx="115" cy="100" r="1.8"/><circle cx="300" cy="110" r="1.3"/><circle cx="263" cy="99" r="1.2"/><circle cx="113" cy="117" r=".65"/><circle cx="148" cy="121" r=".65"/><circle cx="121" cy="124" r=".65"/><circle cx="224" cy="122" r=".65"/><circle cx="104" cy="119" r=".65"/><circle cx="111" cy="109" r=".65"/><circle cx="248" cy="116" r=".65"/><circle cx="138" cy="113" r=".65"/><circle cx="251" cy="110" r=".65"/><circle cx="242" cy="121" r=".65"/><circle cx="288" cy="116" r=".65"/><circle cx="250" cy="117" r=".65"/><circle cx="153" cy="122" r=".65"/><circle cx="130" cy="118" r=".65"/><circle cx="230" cy="124" r=".65"/><circle cx="111" cy="123" r=".65"/><circle cx="101" cy="114" r=".65"/><circle cx="105" cy="124" r=".65"/><circle cx="104" cy="118" r=".65"/></g>
+    <path fill="#e9faff" d="M111 126q38 2 52-3l16 3 16-3 20 2 18-3 28 4 9-1-16 3-38 1-18 2-34-3-20 2z"/>
+    </svg>
+    </div>
+    <div><b>B′</b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 155" class="splash" role="img" aria-label="Blue coat, a low splash">
+    <defs>
+     <linearGradient id="fog-B1" x2=".75" y2="1"><stop stop-color="#3c5962"/><stop offset=".66" stop-color="#96acac"/><stop offset="1" stop-color="#f4d7ac"/></linearGradient>
+     <linearGradient id="sky-B1" x2="0" y2="1"><stop stop-color="#8eaeaf"/><stop offset=".62" stop-color="#537781"/><stop offset="1" stop-color="#405965"/></linearGradient>
+     <linearGradient id="cloth-B1"><stop stop-color="#163e70"/><stop offset=".3" stop-color="#2562a8"/><stop offset=".57" stop-color="#5b9fe3"/><stop offset=".8" stop-color="#2562a8"/><stop offset="1" stop-color="#163e70"/></linearGradient>
+    </defs>
+    <path fill="url(#fog-B1)" d="M0 0H320V155H0Z"/>
+    <path fill="#223e4b" opacity=".16" d="M0 40h41v37h17v-49h50v72H0zm233 50v-33h14v-28h23v47h15v-56h35v80h-86z"/>
+    <g fill="#ffebc3" opacity=".62"><circle cx="52" cy="69" r="3"/><circle cx="66" cy="60" r="5"/><circle cx="30" cy="66" r="2"/><circle cx="228" cy="70" r="4"/><circle cx="247" cy="64" r="3"/><circle cx="268" cy="65" r="6"/><circle cx="289" cy="68" r="3"/></g>
+    <path fill="url(#sky-B1)" d="M0 91H320V155H0Z"/>
+    <path fill="#eefbff" opacity=".33" d="M8 96h68l-42 2zm210 0h92l-75 2zm-80 26h172l-121 3zm-98 15h61l-31 1zM11 107h253l-215 2z"/>
+    <path fill="#2562a8" opacity=".7" d="M87 155l26-4-42-3 72-2-39-2 100-3-47 4 31 4-32 1 29 5z"/>
+    <path fill="#142e3b" opacity=".5" d="M149 155l40-9-30-1 20-6-27-4 67-1-28 11 20 3-44 7z"/>
+    <path fill="#253746" d="M111 33l37 6-25 37-37 8-19-9 35-11z"/>
+    <path fill="#192d39" d="M100 62l4 19-32 3-15 15q-9 6-15 0l12-30 12-5 11 6z"/>
+    <path fill="#e5dac2" d="M42 97q2 2 9-1l8-10 8-12 2 7-11 18q-11 8-16 2z"/>
+    <path fill="#334954" d="M139 39l24-9 23 31 5 49-23 2-9-38z"/>
+    <path fill="#172e3a" d="M159 83l34-4-1 28q3 6 22 8 11 2 10 10h-59l2-15z"/>
+    <path fill="#f3e0bf" d="M165 122l59-2-1 6h-58z"/>
+    <path fill="url(#cloth-B1)" d="M117-7h59l4 34q-2 12 13 32-30-3-49 1Q91 69 55 46q31 3 62-53z"/>
+    <path fill="#163e70" opacity=".52" d="M127 3q-8 30-58 46 32 15 68-1-19 6-27 2 18-20 17-47zm21 4 2 52h10l-7-46z"/>
+    <path fill="#5b9fe3" d="M110 4l67-1v7l-71 1z"/>
+    <path fill="none" stroke="#f5d8a3" opacity=".65" d="M147 5h12v6h-12zM69 48q42 17 81 8l36-1"/>
+    <g fill="#422e2a" stroke="#efce95" stroke-width=".9"><circle cx="158" cy="17" r="2.8"/><circle cx="159" cy="28" r="2.8"/><circle cx="160" cy="39" r="2.8"/><circle cx="161" cy="50" r="2.8"/></g>
+    <g stroke="#c5e2e6" fill="none" opacity=".75"><ellipse cx="194" cy="126" rx="86" ry="8"/><ellipse cx="194" cy="126" rx="57" ry="4"/></g>
+    <g fill="#b7e3eb" stroke="#ecfcff" stroke-width="1.35"><path d="M205 126Q237 120 258 107L246 119Q263 116 288 109L271 121 304 117 257 128zM176 127Q137 125 108 107L124 120 80 113 117 125 145 129z"/><circle cx="294" cy="103" r="2.4"/><circle cx="270" cy="106" r="2.1"/><circle cx="80" cy="105" r="1.7"/><circle cx="115" cy="100" r="1.8"/><circle cx="300" cy="110" r="1.3"/><circle cx="263" cy="99" r="1.2"/><circle cx="113" cy="117" r=".65"/><circle cx="148" cy="121" r=".65"/><circle cx="121" cy="124" r=".65"/><circle cx="224" cy="122" r=".65"/><circle cx="104" cy="119" r=".65"/><circle cx="111" cy="109" r=".65"/><circle cx="248" cy="116" r=".65"/><circle cx="138" cy="113" r=".65"/><circle cx="251" cy="110" r=".65"/><circle cx="242" cy="121" r=".65"/><circle cx="288" cy="116" r=".65"/><circle cx="250" cy="117" r=".65"/><circle cx="153" cy="122" r=".65"/><circle cx="130" cy="118" r=".65"/><circle cx="230" cy="124" r=".65"/><circle cx="111" cy="123" r=".65"/><circle cx="101" cy="114" r=".65"/><circle cx="105" cy="124" r=".65"/><circle cx="104" cy="118" r=".65"/></g>
+    <path fill="#e9faff" d="M111 126q38 2 52-3l16 3 16-3 20 2 18-3 28 4 9-1-16 3-38 1-18 2-34-3-20 2z"/>
+    </svg>
+    </div>
+    </div><figcaption class="caption">Illustration of the proposed test. Each row changes the coat and its reflection while keeping its own splash.</figcaption></figure>
+    <p>If the renderer receives only the revised program <var>S</var>′, its two inputs are identical. No amount of model capacity can tell it which splash I picked. It needs some information that distinguishes A from B. The previous video is an obvious choice. We could also keep some of the internal state that produced it.</p>
+    <figure class="eq-row"><div><b>First draft</b><span><var>S</var> &nbsp;→&nbsp; <var>V</var></span></div><div><b>Revise a selected take</b><span><var>(S, V, ΔS)</var> &nbsp;→&nbsp; <var>V</var>′</span></div></figure>
+    <p>That changes how I think about rendering. <strong>A detail the model was free to invent in the first draft can become a constraint the moment I pick a take.</strong> If those details were easy to specify in a few lines of code, I might have written them down in the first place.</p>
+    <p>I’d try fixing the random seed first. It’s a cheap way to start both samples from the same noise. The conditioning has changed, though, so the denoising trajectories can still diverge. How much the seed preserves is worth measuring as a baseline.</p>
 
-      <h2 id="incremental">How Do Stochastic Details from the First Draft Become Constraints for the Next?</h2>
-      <p>When I wrote the first version of the code, I did not specify how many buttons belonged on the coat or where every droplet should fly. Details like these are tedious to script by hand and naturally belong to a diffusion renderer—taking a Diffusion Transformer (DiT) as a concrete example. Once I approve that take, however, the next edit acquires a condition that does not exist in the code: I want <em>that</em> specific shot.</p>
-      <p>Write the scene as <em>S</em>, the chosen video as <em>V</em>, and the scene change induced by the code edit as &Delta;<em>S</em>. Drafting and refinement take different inputs.</p>
+    <h2 id="edits">Which pixels should one line of code change?</h2>
+    <p>Suppose I have a perfect mask of the coat. Repaint only those pixels and the coat turns blue while its reflection stays red. Include the whole puddle and I’ve just given the model another chance to redraw the splash.</p>
+    <p>Even a single droplet needs two different treatments. Its path should stay fixed. The red light it reflects might need to turn blue. Change a different line of code and those decisions change too.</p>
+    <div class="table-wrap"><table class="">
+    <thead><tr><th scope="col">Edit</th><th scope="col">Changes with it</th><th scope="col">Stays fixed</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Blue coat</th><td>Fabric color, reflections, bounced light</td><td>Button count, droplet paths</td></tr>
+    <tr><th scope="row">Shift camera right</th><td>Projection, occlusion, newly exposed surfaces</td><td>3D motion, contact time</td></tr>
+    <tr><th scope="row">Earlier footfall</th><td>Contact, splash, ripples</td><td>Coat design, distant buildings</td></tr>
+    </tbody></table></div>
+    <p>I want the model to learn <strong>which consequences follow from an edit</strong>. Some reach across the image. Others persist for several seconds. Segmentation tells me where the coat is. It can’t decide what to do with that droplet.</p>
 
-      <figure class="eq-card" aria-label="Input formulation for drafting versus incremental refinement">
-        <div class="eq-box">
-          <span class="eq-label">Drafting</span>
-          <div class="eq-math"><var>S</var><span class="arr">&longrightarrow;</span><var>V</var></div>
-        </div>
-        <div class="eq-box eq-box--refine">
-          <span class="eq-label">Incremental Refinement</span>
-          <div class="eq-math">(<var>S</var>, <var>V</var>, &Delta;<var>S</var>)<span class="arr">&longrightarrow;</span><var>V</var>&prime;</div>
-        </div>
-      </figure>
+    <h2 id="pairs">How I’d make training pairs</h2>
+    <p>I’d build a detailed shot in Blender or Unreal Engine, then deliberately withhold information from the model. The full scene includes the droplet trajectories, the folds of the fabric and every button. The simplified scene exposes only the camera, character motion and rough geometry. That leaves details in the original footage that the code alone can’t recover.</p>
+    <p>For a color edit, cache the fluid and cloth simulations, swap the material, then recompute the lighting and reflections. That gives us one pair. Change the splash simulation and render another pair with the same simplified scene and the same color edit. Now we have the two rows in the figure. Train on one row at a time and evaluate the two together.</p>
+    <p>If I move the footfall earlier, reusing the old splash would be a mistake. I’d restart the affected simulation just before contact. Including both kinds of pairs lets us check whether the renderer can let go of history when it needs to.</p>
+    <p>There’s useful precedent for each piece. <a href="https://arxiv.org/abs/2612.21694">UE-Edit</a> renders consistent video pairs in an engine, <a href="https://arxiv.org/abs/2612.10888">ProxyEditor</a> describes edits with local executable 3D proxies, and <a href="https://arxiv.org/abs/2601.16296">Memory-V2V</a> explores memory across multiple edits. The pairs I’d make a point of keeping are the ones with <strong>identical code but different selected takes</strong>. They give us a direct test of whether history matters to the renderer.</p>
 
-      <p>Given only the updated scene, a model can synthesize plenty of plausible blue coats. Only by also seeing the previous take does it know which coat to preserve. When the coat turns blue, its reflection in the puddle should turn blue too, while the trajectory of the splash should stay intact. A 2D mask drawn around the coat can barely express that relationship.</p>
-      <p><a href="https://arxiv.org/abs/2612.21694" target="_blank" rel="noopener">UE-Edit</a> already uses Unreal Engine to build video pairs where only one chosen attribute changes. <a href="https://arxiv.org/abs/2612.10888" target="_blank" rel="noopener">ProxyEditor</a> describes local 3D structural edits in code, and <a href="https://arxiv.org/abs/2601.16296" target="_blank" rel="noopener">Memory-V2V</a> retrieves relevant context from prior generations during editing.</p>
-      <p>I would construct training pairs in Blender or Unreal Engine by reusing all untouched assets and physics simulations within the same scene, varying a single factor at a time—camera pose, material, lighting, character motion, or the exact footstep timing. Keeping both before-and-after scenes and videos teaches the model which secondary effects should follow the edit.</p>
-      <p>As a concrete test, I would render two takes from the same scene code with different splash shapes, then apply the exact same recolor command to both. <strong>Both coats should turn blue, while each take keeps its own splash.</strong></p>
+    <h2 id="test">Two models that could fool an evaluation</h2>
+    <p>The first copies its input. The background, splash and actor match perfectly. The coat is still red. The second generates a beautiful new take with a blue coat. It followed my instruction and lost the shot I picked.</p>
+    <p>I’d check that the edit happened before scoring preservation. Did both the coat and its reflection change? For the splash, I can project a few visible droplet trajectories and measure position and contact timing. Of the two candidate splashes, the edited A should be closer to the original A, and likewise for B. I’d also set an absolute error limit. Being closer to the right answer means little if both are way off.</p>
+    <p>Now swap only the two reference clips. Hold everything else fixed, including the initial noise. <strong>If the splashes don’t swap, the renderer may be ignoring the reference.</strong> Conversely, if I change the time of contact and the splash still arrives on the old schedule, the renderer is relying on the reference too much.</p>
+    <p>Then I’d chain edits. Recolor the coat, move the camera, advance the footfall and undo that last change. Can I get back to the second edit? Feed each output into the next step. A small discrepancy in the first round might cost me the identity of the shot by the fifth.</p>
 
-      <h2 id="cadence">Does 60 fps Output Require Planning 60 Times per Second?</h2>
-      <p>Ideally, the DiT should also reduce how often Visual Coding has to plan. As the girl runs across the puddle, the program decides where she goes and when each foot hits the water. Between planning ticks, how the hem flutters or how rain streaks down the fabric can be left to the renderer.</p>
-      <p>As a working hypothesis, suppose the planner updates at <strong>5 Hz</strong>—issuing a motion plan every 200 ms—while the renderer outputs at <strong>60 fps</strong>, so each plan spans 12 frames. If her sole touches the water at 100 ms, the splash should begin on frame 7.</p>
+    <p>I’d also test whether stronger references let a smaller model catch up. Give 5B and 14B models from one family progressively more information, starting with the original clip, then camera trajectories and visibility. Group shots by how much new surface is revealed. I’d expect the quality gap to shrink as more of the view becomes reusable, provided both models still make the edit correctly.</p>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Planner &amp; Scene Program</th>
-              <th>Renderer</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>0 ms</td>
-              <td>Issues the next 200 ms trajectory and contact timestamp</td>
-              <td>Begins generating frames for this segment</td>
-            </tr>
-            <tr>
-              <td>100 ms</td>
-              <td>Scene program triggers the puddle-contact event</td>
-              <td>Sole hits the water; splash begins to rise</td>
-            </tr>
-            <tr>
-              <td>200 ms</td>
-              <td>Next motion plan takes effect</td>
-              <td>Continues motion smoothly from the previous segment</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <h2 id="cadence">Can a renderer save the planner some work?</h2>
+    <p>So far I’ve been looking at neighboring versions. Video gives us another kind of neighbor, the next frame. How much does the program need to tell the DiT about every single frame?</p>
+    <p><a href="https://arxiv.org/abs/2612.11880">EdenLive</a> shows one way to divide the work. An upstream program maintains the world and streams a simplified reference video. A generative renderer adds detail. I’d use that as a baseline. Could sparse motion and event cues let us skip computing some intermediate states, or even omit some reference frames?</p>
+    <p>Consider a hypothetical budget. At 5 Hz, the planner supplies a 200 ms plan. At 60 fps that covers 12 frames. If the shoe hits the puddle 100 ms in, the model could match both endpoint poses and still miss the time of contact. I’d send that timestamp explicitly.</p>
+    <figure><div class="tick-labels"><span>0 ms</span><span>100 ms</span><span>200 ms</span></div><div class="ticks"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i></div><figcaption class="caption">Frame 1 appears at 0 ms. Contact falls on frame 7. The next plan begins with frame 13.</figcaption></figure>
+    <p>Offline, give the model both poses and let it interpolate around the event. Live, the next plan may not exist yet. The renderer can extrapolate a short distance from the current trajectory. If I stop the actor just short of the puddle, it has to cancel the splash it was about to draw.</p>
+    <p>Three quantities are easy to confuse here. How often did the LLM make a decision? How many proxy frames did the program draw? How many forward passes did the DiT run? They can vary independently. A planner running once per second could still require 60 proxy frames.</p>
 
-      <p><strong>When both boundary frames are known, interpolate.</strong> In offline video, I can supply the poses right before the foot lands and after it lifts, letting the DiT fill in the motion between them. Since endpoints alone rarely pin down the exact impact moment, I also pass the contact timestamp.</p>
-      <p><strong>When the next frame is not yet fixed, extrapolate briefly.</strong> In live interaction, the renderer cannot know whether the user will make the girl stop a moment later. It can roll forward a short segment from the observed history and current plan; once a new command arrives, it adapts cleanly from the last displayed frame so her coat still swings forward with inertia when she brakes suddenly.</p>
-      <p>Both regimes can be trained on the same video stream by randomly varying the spacing between planning points—sometimes revealing both surrounding keyframes, and sometimes masking the future so only past frames and the current plan remain visible. The open question is empirical: <strong>how far apart can two planning ticks get while keeping motion smooth and events on time?</strong></p>
-
-      <h3>Who Interrupts Frames Already Being Generated?</h3>
-      <p>The planner and renderer can run asynchronously over a full-duplex link. The planner pushes trajectories and events whenever needed, while the renderer reports which frames are already displayed and which buffered frames can still be replaced. A Visual Terminal can spot-check around key events—for instance, verifying that the splash actually appears at contact.</p>
-      <p>Even at a steady 60 fps, waiting until the next planning tick to honor a “stop” command could add nearly 200 ms of latency. Smooth tracking shots can ride the active plan, whereas sudden stops and turns should interrupt immediately. 5 Hz is only an experimental starting point; what matters in the end is how many plans per second are needed and how quickly a user sees the response.</p>
-      <p>Planning less often does not automatically mean rendering fewer untextured proxies. If the DiT still expects frame-by-frame clay renders, the program must still draw 60 frames per second. Only when the model synthesizes motion directly from sparse keyframes, trajectories, and events can that overhead actually drop.</p>
-
-      <h2 id="few-step">Fewer Plans Also Call for Fewer Steps per Render</h2>
-      <p>Even if the planner updates every 200 ms, the renderer must keep delivering frames continuously. As a tool invoked repeatedly in the loop, how many forward steps a DiT needs directly determines whether it can keep pace with playback.</p>
-      <p>Take 4-frame chunks at 60 fps as an example: on average, a chunk is due every 66.7 ms. Under serial single-stream inference with 4 forward steps per chunk—even ignoring VAE decoding—each step gets only about 16.7 ms.</p>
-      <p>I am particularly interested in <strong>training few-step generative models from scratch</strong>. <a href="https://arxiv.org/abs/2512.02012" target="_blank" rel="noopener">iMF</a> demonstrated single-step training from scratch for images, and <a href="https://arxiv.org/abs/2603.27086" target="_blank" rel="noopener">EFlow</a> explored native few-step training for video. If we fix the step count per chunk to 1, 2, or 4 and scale data and compute, do motions become sharper and edits more faithful? Under the same error tolerance, can the model extrapolate a few frames farther so the planner intervenes less often?</p>
-
-      <h3>With Richer External Conditioning, Can the DiT Be Smaller?</h3>
-      <p>Shifting the camera 5 cm to the right reuses most of the previous frame. Orbiting behind the girl forces the model to hallucinate the back of her coat for the first time. Both edits change a single line of code, yet they leave very different amounts of work for the renderer.</p>
-      <p>My hypothesis is that as external conditioning grows richer, the marginal gain from scaling model parameters shrinks. Holding training data, resolution, and sampling budget fixed, we can progressively add conditions to a 5B and a 14B model from the same family.</p>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Condition Given to the Renderer</th>
-              <th>What We Want to Measure</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Updated scene</td>
-              <td>How accurately can the edit execute from the new scene alone?</td>
-            </tr>
-            <tr>
-              <td>Plus the previous video take</td>
-              <td>How much original detail does visual history preserve?</td>
-            </tr>
-            <tr>
-              <td>Plus edited object, attribute, and time span</td>
-              <td>Does explicitly scoping the change reduce unintended drift?</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p>Group test cases by the share of newly exposed surface area in the updated shot. When both models succeed at the edit, the hypothesis holds only if higher visual reuse narrows the quality gap between 5B and 14B. If both improve in tandem without closing the gap, it only shows that extra conditioning helps.</p>
-
-      <h3>If the Splash Survives, Did We Actually Save Compute?</h3>
-      <p>To evaluate end-to-end efficiency, I would chain a color edit, a camera move, a footstep timing adjustment, and an undo—checking after each round whether the edit landed and previously approved details stayed put. Even when the splash looks identical, the model may still have recomputed the entire clip from scratch. Measuring true latency means accounting for planning, rendering, cache I/O, discarded frames, and retries together.</p>
-      <p>When I am already happy with 99% of the shot and only want to change the remaining 1%, I care about two questions. <strong>Is the splash from the previous take still there? And how long did it take to regenerate it?</strong></p>
-
-      <footer>
-        <div class="footer-nav">
-          <a href="index.html#blog">&larr; Back to blog</a>
-          <a href="visual-coding.html">Previous: Visual Coding Needs Its Own Language and Terminal</a>
-        </div>
-        <a href="#top">Back to top &uarr;</a>
-      </footer>
-    </article>
+    <h2 id="few-step">How fast is fast enough?</h2>
+    <p>At four frames per chunk, sustaining 60 fps requires a chunk every 66.7 ms on average. With four sequential sampling steps, that leaves about 16.7 ms per step before decoding or transport. That’s a throughput budget. I could also get smooth playback by rendering two seconds ahead, but when I say stop there would still be two seconds of obsolete motion in the queue.</p>
+    <p>This is why I’m interested in training for a small step count from scratch. <a href="https://arxiv.org/abs/2512.02012">iMF</a> studies one-step image generation and <a href="https://arxiv.org/abs/2603.27086">EFlow</a> explores few-step video training. I’d compare one, two and four steps under the same display deadline, tracking time to the first correct frame after an instruction, missed contacts and how many frames get discarded when I change my mind.</p>
+    <p>One last bill often goes missing. Even if the blue coat keeps all four buttons, the model might have recomputed every pixel. At matched quality and edit accuracy, I’d time full recomputation against feature reuse, including the work of finding affected regions, moving cached data and drawing newly visible surfaces. I’d report a slight color change and a camera orbit behind the actor separately.</p>
+    <p>These are experiments I’d like to run. If I could start with just one, I’d swap A and B. It’s cheap, and even a failure tells me something useful. Before trying to save compute, I’d like to know whether the renderer can tell <strong>which take I asked it to edit</strong>.</p>
+    <footer class="related">
+      <div class="series"><a href="index.html#blog">&larr; Back to blog</a><a href="#top">Back to top &uarr;</a></div>
+      <nav aria-label="Visual Coding series"><ol>
+        <li><a href="visual-coding.html">Visual Coding Needs Its Own Language and Terminal</a></li>
+        <li aria-current="page">What Kind of Diffusion Model Does Visual Coding Need?</li>
+        <li><a href="full-duplex.html">What Does Full Duplex Mean for Visual Creation?</a></li>
+      </ol></nav>
+    </footer>
+  </article>
   </main>
 </body>
 </html>

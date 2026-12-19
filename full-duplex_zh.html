@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>全双工如何改变视觉创作？ — 关源伸</title>
+  <meta name="description" content="写提示词的时候，我还没见过那座灯塔。试着在推镜时改变帆船的构图，看看人的判断怎样改变还没生成的画面。">
+  <meta name="author" content="关源伸">
+  <meta name="theme-color" content="#174f46">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="全双工如何改变视觉创作？">
+  <meta property="og:description" content="写提示词的时候，我还没见过那座灯塔。试着在推镜时改变帆船的构图，看看人的判断怎样改变还没生成的画面。">
+  <meta property="og:url" content="https://guanys-dar.github.io/full-duplex_zh.html">
+  <meta property="og:image" content="https://guanys-dar.github.io/images/thumbnails/full-duplex-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://guanys-dar.github.io/images/thumbnails/full-duplex-cover.png">
+  <link rel="canonical" href="https://guanys-dar.github.io/full-duplex_zh.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://guanys-dar.github.io/full-duplex_zh.html">
+  <link rel="alternate" hreflang="en" href="https://guanys-dar.github.io/full-duplex.html">
+  <link rel="alternate" hreflang="x-default" href="https://guanys-dar.github.io/full-duplex.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="stylesheet.css?v=20261211-1">
+  <script src="analytics-config.js?v=20261208-1" defer></script>
+  <script src="site.js?v=20261209-4" defer></script>
+  <link rel="stylesheet" href="visual-coding.css?v=20261219-1">
+  <script src="full-duplex.js?v=20261219-1" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "全双工如何改变视觉创作？",
+    "url": "https://guanys-dar.github.io/full-duplex_zh.html",
+    "description": "写提示词的时候，我还没见过那座灯塔。试着在推镜时改变帆船的构图，看看人的判断怎样改变还没生成的画面。",
+    "inLanguage": "zh-CN",
+    "image": "https://guanys-dar.github.io/images/thumbnails/full-duplex-cover.png",
+    "datePublished": "2026-12-19",
+    "dateModified": "2026-12-19",
+    "author": {
+      "@type": "Person",
+      "name": "关源伸",
+      "url": "https://guanys-dar.github.io/index_zh.html"
+    }
+  }
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳至正文</a>
+  <div class="site-header">
+    <nav class="site-nav" aria-label="主导航">
+      <a class="wordmark" href="index_zh.html">YG<span> / 关源伸</span></a>
+      <div class="nav-links">
+        <a href="index_zh.html#blog">博客</a>
+        <a href="full-duplex.html" lang="en" hreflang="en">English</a>
+      </div>
+    </nav>
+  </div>
+  <main id="main">
+  <article class="essay">
+    <header>
+      <div class="byline"><a href="index_zh.html">关源伸</a><span>·</span><time datetime="2026-12-19">2026 年 12 月 19 日</time></div>
+      <h1>全双工如何改变视觉创作？</h1>
+    </header>
+    <p>「跟拍这艘帆船，镜头慢慢推近。」</p>
+    <p>拍到一半，我发现右边有座灯塔。随着镜头往前推，灯塔快要出画了。我想把船在画面里的位置往左挪一点，给灯塔留个位置。</p>
+    <p>如果一开始就问我，船应该放在画面的什么地方？我大概会说正中间。<strong>写 Prompt 的时候，我还没见过这座灯塔。</strong></p>
+    <figure class="shot">
+    <div id="duplex-shot" role="group" aria-label="两种运镜方式">
+      <div class="modes" hidden>
+        <button type="button" data-mode="live" aria-pressed="true">边拍边改</button>
+        <button type="button" data-mode="batch" aria-pressed="false">整镜结束后改</button>
+      </div>
+      <svg class="sea" width="100%" viewBox="0 0 680 306" role="img" aria-label="推镜中的帆船与灯塔。向左拖动构图让灯塔留在右侧。">    <defs>
+          <linearGradient id="ds-sky" x1="0" x2="0" y1="0" y2="1">
+            <stop stop-color="#aaceda"/><stop offset="1" stop-color="#ffdcab"/>
+          </linearGradient>
+          <linearGradient id="ds-water" x1="0" x2="0" y1="0" y2="1">
+            <stop stop-color="#79a8ae"/><stop offset="1" stop-color="#29657b"/>
+          </linearGradient>
+          <linearGradient id="ds-wake">
+            <stop stop-color="#fff9eb" stop-opacity="0"/><stop offset="1" stop-color="#fff9eb" stop-opacity=".9"/>
+          </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#ds-sky)"/>
+        <g id="ds-world" transform="translate(340 165)">
+          <g id="ds-far">
+            <circle cx="48" cy="-77" r="42" fill="#fff6cb" opacity=".15"/>
+            <circle cx="48" cy="-77" r="30" fill="#fff6cb"/>
+            <path fill="#fff9eb" opacity=".6" d="M-293-97q26-8 42-5q23-16 48-1l59 6zm329 38q21-1 38-7q18-7 34 1l51 6zm258-29 87-5 67 5z"/>
+            <path fill="#a4afaf" d="M-900 10v-40l464 8 73-40 64 34 69-18 62 12 33-3 46 18 69-10 45 13L113-44l29 9 58-28 61 35 71-19 44 12 40-19 484 12v52z"/>
+            <path fill="#628993" d="M-900 13v-52l542-5 90 26 65-6 30 9 20-3 49 9 87-5 51 9 160-19 30 4 89-13 64 5 59-15L900-60v73z"/>
+            <path stroke="#173446" stroke-linecap="round" stroke-width="1.5" fill="none" d="M-142-70q7-1 10 4 3-6 10-7m-46 15q5-1 9 4 2-5 7-6m62-27q5-1 8 4 2-5 9-5"/>
+          </g>
+          <rect x="-1100" width="2200" height="400" fill="url(#ds-water)"/>
+          <g id="ds-light" transform="translate(220 0)">
+            <g fill="#173446">
+              <path d="M-84 10l18-5 19-2 15-11 17-3 11-6 28 7 9 9 17 1 24 10z"/>
+              <path d="M-36-4v-17h18v16zm-5-17 12-9 14 9z"/>
+              <path d="M-12-9l6-47H6l6 47zm3-47v-4H9v4zm2-4v-11H7v11zm-4-11L0-79l11 8z"/>
+            </g>
+            <path fill="#fff9eb" d="M-9-12l5-44h7l2 44zM-34-8v-12h12v9z"/>
+            <path fill="#db5435" d="M-6-42H6L7-32H-7zm-35 21 12-9 14 9zM-11-71 0-79l11 8z"/>
+            <path fill="#fff6cb" d="M-5-69H4v8H-5z"/>
+            <path fill="#173446" d="M-3-12v-10h3v10zm1-35v-5h2v5zM-31-14v-4h4v4z"/>
+            <path opacity=".28" fill="#173446" d="M-59 12h108l-67 4 46 3-70 1 52-4zm38 14h43l-37 2z"/>
+          </g>
+          <g id="ds-reflection" stroke-linecap="round"><path stroke="#fff6cb" opacity="0.5" fill="none" stroke-width="1" d="M55 83.2h14M54 15.4h16M8 75.2h18M43 38.0h20M50 4.0h12M49 60.1h21M35 25.3h25M94 135.9h6M39 61.8h23M47 51.6h26M53 62.2h23M93 89.4h22M16 141.8h6M8 124.7h8M63 61.1h7M39 19.0h17M36 142.9h18M9 86.8h11M54 22.7h11M39 37.1h18"/><path stroke="#fff6cb" opacity="0.7" fill="none" stroke-width="1.35" d="M45 93.3h14M65 53.2h13M30 45.2h18M57 6.1h18M-3 132.0h15M33 102.8h20M50 7.2h21M30 105.3h19M56 102.6h25M54 140.9h19M12 118.1h15M33 14.9h8M73 132.5h17M28 32.4h22M20 79.1h25M43 5.6h16M27 35.8h10M76 63.3h20M15 73.1h14"/><path stroke="#fff6cb" opacity="0.4" fill="none" stroke-width="0.9" d="M33 25.0h18M69 61.4h15M31 59.0h13M15 92.5h18M88 83.1h14M65 71.6h15M68 58.2h15M69 120.8h22M79 86.6h9M52 106.3h20M68 83.0h11M38 7.7h20M37 47.3h22M56 67.7h24M22 103.4h18M55 3.8h7M52 36.1h10M58 61.8h20M46 27.3h15"/></g>
+          <g id="ds-ripples" stroke-linecap="round"><path stroke="#fff9eb" opacity="0.3" fill="none" stroke-width="1" d="M-337 129.0h22M-417 102.2h15M-431 71.7h24M-390 110.7h8M136 70.5h25M173 105.9h21M279 83.2h11M-103 51.4h25M-319 6.2h8M178 38.5h11M22 66.6h22M-514 26.3h17M22 71.3h12M-430 5.8h25M-354 66.0h17M518 46.1h26M-51 72.1h25M138 34.9h7M80 123.3h13M-32 81.2h5M267 36.2h8M88 101.4h18M-598 99.2h5M-174 48.8h19M-576 116.5h22M-298 110.3h8M-316 106.2h23M-479 20.7h21M-566 15.8h22M267 55.2h20M113 16.7h19M-489 117.0h6M69 43.3h25M-87 110.1h17M49 82.1h25M339 20.1h16M124 91.7h15M57 51.8h7M191 119.2h7M352 47.2h5M-584 91.7h13M-424 118.3h20M183 122.6h13M508 127.7h10M-156 58.4h11M-335 66.6h21M537 41.8h10M526 9.2h26M413 21.4h16M-33 29.9h11M163 116.9h8M-364 120.9h16M-489 91.9h18M438 17.3h15M200 88.8h19M-594 22.1h8M-137 39.9h14M-393 55.7h9M48 86.6h14M-236 107.5h13M539 90.7h15M81 116.1h10M576 60.4h21M545 100.2h12M79 33.8h25M-435 115.1h22M-273 4.5h11"/><path stroke="#fff9eb" opacity="0.18" fill="none" stroke-width="1.35" d="M270 45.1h12M150 118.8h21M115 41.9h16M326 10.8h17M158 55.1h21M-322 82.4h17M-482 54.8h13M1 43.8h17M530 106.4h14M474 87.4h25M-316 140.9h16M298 34.8h21M16 61.9h21M-374 48.7h24M21 108.9h14M-131 141.0h14M-525 61.2h11M-535 9.8h11M-349 95.7h8M530 137.3h22M-222 33.2h25M216 72.5h12M84 130.5h6M365 50.6h19M-140 52.0h7M-13 46.0h22M335 6.1h26M528 116.6h6M-493 54.5h22M-263 87.6h8M290 100.8h20M-91 133.5h9M464 38.7h5M100 124.1h23M-375 138.2h23M481 111.0h24M318 25.6h24M167 66.0h13M-321 24.4h24M551 114.8h10M-491 127.4h9M460 101.5h22M-595 34.3h23M-115 48.4h9M-129 103.1h20M156 73.7h16M112 30.3h6M-71 63.0h23M433 104.7h7M-55 59.9h16M-206 115.7h21M-307 29.6h21M-270 118.9h13M391 87.8h19M-136 19.8h19M-513 123.2h17M-1 103.4h8M314 47.9h23M-169 29.1h24M539 34.6h23M-337 72.3h12M414 5.8h9M-356 140.6h21M369 140.9h26M424 10.9h24M9 62.8h6M-491 57.9h23"/><path stroke="#173446" opacity="0.16" fill="none" stroke-width="0.9" d="M126 88.1h4M-22 44.1h8M453 63.1h18M-51 15.1h15M-97 119.7h16M219 74.6h14M125 29.0h8M502 98.7h17M-282 82.9h19M-347 107.3h17M-35 139.7h14M-413 67.6h24M61 60.6h23M-540 134.6h23M-52 9.3h6M-115 125.5h9M314 108.1h15M379 117.7h6M522 98.1h9M283 24.3h9M-27 75.5h22M-597 67.9h15M-417 111.8h22M-352 124.2h5M526 35.0h21M134 61.4h14M523 127.7h4M59 66.5h19M-76 92.8h19M-520 134.8h20M-173 15.9h21M-427 130.6h14M-91 116.1h5M24 101.8h24M-275 122.7h14M-533 11.6h14M71 51.4h16M534 139.3h23M45 49.0h22M-461 8.0h23M-399 93.4h8M480 83.0h10M-208 139.8h8M95 3.3h13M558 122.2h11M66 119.5h23M547 133.8h5M-469 124.0h23M484 117.2h12M-183 93.0h5M354 61.2h13M-475 102.5h22M-510 106.2h12M-202 94.7h16M-363 125.7h11M-360 94.0h9M-344 33.3h26M-456 52.9h16M89 24.1h20M305 102.6h21M268 30.2h8M-584 25.9h10M-494 59.2h5M-497 108.8h15M149 73.1h6M-578 3.1h5"/></g>
+          <g id="ds-boat" transform="translate(0 52)">
+            <path fill="url(#ds-wake)" d="M-208 5L-29-3 32 0-90 3-44 6-137 8z"/>
+            <path fill="#173446" opacity=".35" d="M-35 2h67l-59 5 50 3-41 2-9 8 7-12z"/>
+            <path d="M-5-103V-8M-35-20l48 1" fill="none" stroke="#173446" stroke-width="1.8"/>
+            <path fill="#fff9eb" d="M-8-98Q-27-69-37-24l29 3z"/>
+            <path fill="#db5435" d="M-2-91Q10-58 36-18l-38-4z"/>
+            <path fill="#173446" opacity=".15" d="M-2-91Q4-46 36-18 10-58-2-91M-8-98Q-29-60-28-23l-9-1Q-27-69-8-98"/>
+            <path fill="#db5435" d="M-6-103v8l-17-5z"/>
+            <path fill="#fff9eb" d="M-34-9l11-1 6-7h14l7 6 37-5-7 9-62 2z"/>
+            <path fill="#173446" d="M-34-9Q9-8 41-14L27 0h-54zm16-3 3-4h9v4z"/>
+            <path fill="none" stroke-width="1.5" stroke="#fff9eb" d="M-61 2Q-43-1-10 0T43-4m-80 9h30"/>
+          </g>
+        </g>
+        <path id="ds-guide" fill="none" stroke="#173446" stroke-dasharray="5 4" opacity=".7"/>
+      </svg>
+      <div class="controlbar" hidden>
+        <button type="button" id="ds-play">开始推镜</button>
+        <span id="ds-time">0.0 / 10 s</span>
+        <span id="ds-note" aria-live="polite"></span>
+      </div>
+      <label for="ds-x" hidden>帆船在画面中的位置 <span id="ds-value">50%</span>
+        <input id="ds-x" type="range" min="16" max="72" step="1" value="50">
+      </label>
+    </div>
+    <figcaption class="caption">点击「开始推镜」，向左拖动帆船或滑块。两种模式使用同一段程序动画，未接入生成模型。</figcaption>
+    </figure>
+    <p>试着在推镜的过程中把船往左拖。你可能会先拖过头，再往回挪一点。很难提前说清楚应该挪多少，但看到画面就知道什么时候该松手。</p>
+    <p>我觉得这是视觉创作里很容易被忽略的一件事。<strong>我判断一张图好不好的能力，往往比我提前描述这张图的能力强得多。</strong>有些要求甚至要等我看到模型画出来的东西，才第一次产生。</p>
+
+    <h2 id="loop">为什么要全双工？</h2>
+    <p>最近看到好几个全双工模型。李沐团队的 <a href="https://www.boson.ai/blog/higgs-realtime-duplex">Higgs Realtime Duplex</a> 把音视频切成 160 毫秒的小段，数字人说话的时候还在听、在看。<a href="https://www.nuancelabs.ai/">Nuance Labs</a> 也在做类似的事。即使对方还没有说完，我点一下头，他就知道这段话可以接着往下讲。</p>
+    <p>把麦克风关掉，还剩下什么？<a href="https://openai.com/index/meet-skydive/">Skydive</a> 一边操作电脑，一边持续接收桌面视频。窗口还在变化时，模型就能看到刚才那次点击的后果。换成创作软件，画面里还会出现另一类变化，那就是我也动手了。</p>
+    <p><a href="https://thinkingmachines.ai/blog/interaction-models/#our-approach">Thinking Machines Lab</a> 把这个问题放在人的参与程度上讨论。他们用 200 毫秒的 micro-turn 交错处理输入和输出，把长时间的工作放到后台。模型可以保持一段连续的交互，同时等工具返回结果。</p>
+    <p><strong>我理解的全双工，是模型在输出的同时仍然接收输入，新信息可以改变它正在做的事。</strong></p>
+    <p>拿帆船来说，即使一段视频能以 60 fps 生成，我也可能只能眼睁睁看着灯塔出画。流式输出让我提前看见了问题。全双工让我在这一镜还没拍完时动手，让我的操作影响随后生成的画面。</p>
+    <figure class="loop-row"><div><b>模型 → 人</b><span>灯塔快出画了，我开始往左拖。</span></div><div><b>人 → 模型</b><span>构图随手势变化，我看见新的留白。</span></div></figure>
+    <p>平时训练生成模型，给定输入，预测输出。上图还有反过来的半圈。刚才的输出改变了我下一步的输入。船移到左边之后，我也许又觉得右边太空，再把船往回拉。<strong>如果把我的鼠标轨迹录下来，换一个构图重放，这串操作很可能全错。</strong></p>
+
+    <h2 id="clocks">一张静态图片也有时间轴</h2>
+    <p>我在画布上涂出树冠的大致轮廓，模型开始补树叶。看见树影落在窗户上，我把树画矮了一点。<a href="https://www.krea.ai/blog/realtime-edit">Krea Realtime Edit</a> 已经能在笔还没抬起来时更新画面。这里有意思的是，树影可能改变我还没画完的这一笔。</p>
+    <p>再比如给人像打光。要我写下主光的方位角、色温和亮度，我得猜。要是让我在画面里拖着光源走，看到鼻梁的阴影刚好碰到脸颊时，我就会停下来。模型要把光照的变化画得连续，尤其得让这张脸始终像同一个人。否则我没法判断，刚才那张更好看到底是因为光打得好，还是因为脸变了。</p>
+    <p>成品是一张静态图，创作过程却有一条时间轴。到了视频编辑，就有两条。</p>
+    <figure><div class="timeline"><div class="clock"><b>操作时间</b><span>做出改色决定 · 30 s</span><div class="track" style="--pct:50%"></div><em>0 s</em><em>60 s</em></div><div class="clock"><b>视频时间</b><span>风衣出现在画面里 · 3 s</span><div class="track" style="--pct:20%"></div><em>0 s</em><em>15 s</em></div></div><figcaption class="caption">操作进行到第 30 秒时，我在改视频的第 3 秒。</figcaption></figure>
+    <p>我用了三十秒才决定，要把视频第三秒那件风衣换成蓝色。我可以回到第二秒，看人从门后走出来时衣服有没有变色，也可以跳到第十五秒检查倒影。视频里的时间可以来回拖，创作过程中的时间却一直往前走。模型不能提前知道我三十秒时才做的决定，但我给它的原片可以从头看到尾。</p>
+    <p><strong>交互时间上的因果性，和视频时间上的因果性，是两件事。</strong>拍一个尚未发生的镜头，和实时修改一段已经存在的素材，可以用不同的模型设计。</p>
+    <p><a href="https://pika.art/blog/pika-enact">Pika Enact</a> 的研究预览里，我最感兴趣的是排练。先和演员试戏，改走位、改表演，喊 Action 时再从头拍一遍。这样一来，排练时最重要的画面细节，可能恰好是那些会改变导演下一步决定的细节。</p>
+
+    <h2 id="control">松开鼠标以后，谁来接着拍？</h2>
+    <p>回到开头的例子。我拖了一下船，有三种做法都能让下一帧看起来差不多。</p>
+    <div class="table-wrap"><table class="actions-table">
+    <thead><tr><th scope="col">操作</th><th scope="col">两秒以后</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">改变航线</th><td>船改变了相对岸边的位置，原来的航线也变了。</td></tr>
+    <tr><th scope="row">平移一次镜头</th><td>船暂时偏左，随后跟拍程序又把它拉回中央。</td></tr>
+    <tr><th scope="row">修改跟拍目标</th><td>船沿原航线前进，镜头继续推近，构图保持偏左。</td></tr>
+    </tbody></table></div>
+    <p>只看我松手的那一帧，三种做法都可能得满分。再往后放两秒，差别就出来了。尤其是第三种，模型得知道我刚刚改了跟拍的目标。否则我一松手，它又勤勤恳恳地把船拉回正中间。</p>
+    <p>这也是我喜欢用 Visual Coding 做这个实验的原因。让 Astra 或 Fable 写一个能运行的场景，船的航线、相机的推进速度和船在画面中的横向位置可以分别控制。我拖动时，程序直接更新构图参数，我只接管了横向构图这一个自由度，镜头仍在推近，船仍在前进。后台如果恰好算完了上一版镜头，合并前得检查它还在用哪个构图。</p>
+    <p>在<a href="visual-coding_zh.html#coding">第一篇</a>里，我希望 Visual Terminal 能自动查出主角偏离画面中心的时刻。现在这个检查反而可能帮倒忙。<strong>我把船拖到左边时，连「画面是否正确」的标准也一起改了。</strong></p>
+
+    <h2 id="training">模型怎么知道什么时候该停手？</h2>
+    <p>Thinking Machines Lab（TML）在 <a href="https://thinkingmachines.ai/news/inkling-interaction/">Inkling Interaction</a> 里把「说什么」和「什么时候说」分开研究。换成画布，我还想知道它该改哪里、哪些地方该保留。比如我在修一只眼睛，模型可以跟着改另一只，也可以先别动。要是我在画一个眨眼的表情，自动把两边改得一样就坏了。</p>
+    <p>我会从记录用户当时屏幕上显示的画面开始。除了程序状态、用户操作和模型动作，还要记录哪一帧在什么时候显示。假如模型已经在后台画到第 80 帧，而我看到第 68 帧就按下了暂停，解释我这次操作的证据在第 68 帧。只保存最终视频和鼠标轨迹，连我在回应什么都可能对不上。</p>
+    <p>可以先做一个很小的实验。固定渲染器和模型，给三组人相同的创作任务。第一组等整镜完成后修改，第二组能看预览，暂停后修改，第三组可以边拍边改。后两组看到相同频率的预览，也有相同的控制工具。这样才有机会分清，收益来自早点看到，还是来自能同时动手。</p>
+    <p>我会分别测两类任务。一类先给定目标构图，记录做到同样精度用了多久、误改了多少次。另一类允许人自由取景，记录创作者最终选了哪一版、实际操作了多久，以及系统生成了多少作废的画面。如果同时动手让人得一直盯着屏幕，省下的等待时间也未必划算。</p>
+
+    <h2 id="draft">第一稿应该先画什么？</h2>
+    <p>前两篇文章里，我一直用首稿把生成和修改分开。写到这里，我开始怀疑这个分界对实时创作还有多大用。第一稿还没画完，我已经改了主意。</p>
+    <p>如果只能先算一小部分画面，我希望先看到帆船、灯塔和它们之间的距离。至于帆布的纹理，完全可以等我选好构图再画。可如果我要挑的是逆光下帆布的透光感，优先级就得倒过来。</p>
+    <p>所以，我想给只能算 200 毫秒的生成模型出一道题。</p>
+    <blockquote>这 200 毫秒里，先让我看到什么，最能帮助我做出下一个决定？</blockquote>
+    <footer class="related">
+      <div class="series"><a href="index_zh.html#blog">&larr; 返回博客</a><a href="#top">回到顶部 &uarr;</a></div>
+      <nav aria-label="Visual Coding 系列"><ol>
+        <li><a href="visual-coding_zh.html">Visual Coding 需要自己的语言和终端</a></li>
+        <li><a href="visual-coding-diffusion_zh.html">Visual Coding 需要什么样的 Diffusion Model？</a></li>
+        <li aria-current="page">全双工如何改变视觉创作？</li>
+      </ol></nav>
+    </footer>
+  </article>
+  </main>
+</body>
+</html>
